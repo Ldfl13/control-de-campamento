@@ -1,0 +1,1775 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1a0f00">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CampApp Pro">
+<title>CampApp Pro v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bark:#3D1F00;--wood:#6B3A1F;--tan:#C17F3A;--gold:#E8A945;
+  --leaf:#2D5A1B;--moss:#4A7C2F;--fern:#6FAE3C;
+  --sky:#5BA4CF;--water:#2980B9;
+  --sand:#F5DEB3;--cream:#FFF8EE;
+  --fire:#E85D04;--ember:#F48C06;
+  --stone:#8B7355;--mist:#F0EAD6;
+  --shadow:rgba(0,0,0,0.35);
+  --danger:#c0392b;--success:#27ae60;
+  --bg1:#1a0f00;--bg2:#2D1800;--bg3:#3d2500;
+  --card-bg:linear-gradient(145deg,#3d2500,#2a1800);
+  --text-primary:var(--sand);--text-secondary:var(--tan);
+  --border:rgba(193,127,58,.25);
+}
+body.light{
+  --bg1:#f5e6d3;--bg2:#e8d5b7;--bg3:#FFFAF0;
+  --card-bg:linear-gradient(145deg,#FFFAF0,#F5DEB3);
+  --text-primary:#3D1F00;--text-secondary:#8B6914;
+  --border:rgba(139,105,20,.3);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Nunito',sans-serif;background:var(--bg1);color:var(--text-primary);min-height:100vh;overflow-x:hidden;transition:background .3s,color .3s;}
+
+/* SPLASH */
+#splash{position:fixed;inset:0;z-index:9999;background:radial-gradient(ellipse at 50% 60%,#2D1800,#0d0800);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .6s,transform .6s;}
+#splash.hide{opacity:0;transform:scale(1.08);pointer-events:none;display:none;}
+.splash-tent{font-size:90px;animation:tentBounce 1.2s ease infinite alternate;filter:drop-shadow(0 0 30px rgba(232,169,69,.6));}
+@keyframes tentBounce{from{transform:translateY(0) scale(1);}to{transform:translateY(-12px) scale(1.05);}}
+.splash-title{font-family:'Fredoka One',cursive;font-size:52px;letter-spacing:3px;background:linear-gradient(135deg,#E8A945,#F5DEB3,#E8A945);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.splash-sub{color:#C17F3A;font-size:15px;font-weight:700;letter-spacing:2px;text-transform:uppercase;}
+.splash-bar{width:180px;height:6px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden;}
+.splash-progress{height:100%;background:linear-gradient(90deg,var(--tan),var(--gold));border-radius:3px;width:0%;animation:loadBar 2s ease forwards;}
+@keyframes loadBar{to{width:100%;}}
+
+/* HEADER */
+header{background:linear-gradient(135deg,#1a0900,#3D1F00,#1a0900);border-bottom:3px solid var(--tan);padding:0 16px;height:62px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 4px 20px rgba(0,0,0,.6);}
+body.light header{background:linear-gradient(135deg,#DAA520,#B8860B,#DAA520);}
+.logo{font-family:'Fredoka One',cursive;font-size:26px;letter-spacing:1px;background:linear-gradient(135deg,#E8A945,#F5DEB3);-webkit-background-clip:text;-webkit-text-fill-color:transparent;display:flex;align-items:center;gap:8px;}
+.header-right{display:flex;gap:10px;align-items:center;}
+.header-btn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:5px 12px;cursor:pointer;font-size:12px;font-weight:800;color:var(--sand);transition:all .2s;}
+.header-btn:hover{background:rgba(255,255,255,.3);transform:scale(1.05);}
+.notif-badge{background:var(--fire);color:white;border-radius:50%;width:18px;height:18px;font-size:10px;display:inline-flex;align-items:center;justify-content:center;margin-left:-6px;margin-top:-10px;font-weight:900;}
+
+/* NAV */
+nav{background:linear-gradient(180deg,#2D1800,#1a0f00);display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:2px solid rgba(193,127,58,.3);}
+body.light nav{background:linear-gradient(180deg,#DAA520,#B8860B);}
+nav::-webkit-scrollbar{display:none;}
+.tab{flex:0 0 auto;padding:12px 18px;color:rgba(193,127,58,.6);cursor:pointer;font-weight:800;font-size:11px;letter-spacing:.5px;text-transform:uppercase;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .25s;white-space:nowrap;display:flex;align-items:center;gap:5px;}
+body.light .tab{color:rgba(255,248,225,.7);}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold);text-shadow:0 0 12px rgba(232,169,69,.5);}
+.tab:hover{color:var(--gold);}
+
+/* PAGES */
+.page{display:none;padding:20px 16px;max-width:1200px;margin:0 auto;}
+.page.active{display:block;animation:pageIn .35s cubic-bezier(.34,1.4,.64,1);}
+@keyframes pageIn{from{opacity:0;transform:translateY(16px) scale(.97);}to{opacity:1;transform:translateY(0) scale(1);}}
+.page-title{font-family:'Fredoka One',cursive;font-size:30px;margin-bottom:4px;background:linear-gradient(135deg,var(--gold),var(--sand));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.page-sub{color:rgba(193,127,58,.7);font-size:13px;margin-bottom:20px;}
+
+/* CARDS */
+.card{background:var(--card-bg);border-radius:18px;padding:20px;margin-bottom:16px;border:1px solid var(--border);box-shadow:0 8px 32px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.05);transition:transform .2s,box-shadow .2s;}
+.card:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(0,0,0,.6);}
+.card-title{font-weight:900;font-size:15px;color:var(--gold);display:flex;align-items:center;gap:8px;margin-bottom:14px;}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:20px;}
+.stat{background:var(--card-bg);border-radius:16px;padding:18px 14px;text-align:center;border:1px solid var(--border);box-shadow:0 6px 20px rgba(0,0,0,.5);transition:all .25s;cursor:pointer;}
+.stat:hover{transform:translateY(-4px);}
+.stat-num{font-family:'Fredoka One',cursive;font-size:38px;line-height:1;}
+.stat-lbl{font-size:10px;color:var(--tan);font-weight:800;text-transform:uppercase;margin-top:4px;}
+
+/* FORMS */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media(max-width:520px){.form-grid{grid-template-columns:1fr;}}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-group.full{grid-column:1/-1;}
+label{font-size:11px;font-weight:800;color:var(--tan);text-transform:uppercase;letter-spacing:.5px;}
+input,select,textarea{border:1px solid var(--border);border-radius:10px;padding:10px 13px;font-family:'Nunito',sans-serif;font-size:14px;color:var(--text-primary);background:rgba(0,0,0,.3);transition:all .2s;}
+body.light input,body.light select,body.light textarea{background:rgba(255,255,255,.7);color:#3D1F00;}
+input:focus,select:focus,textarea:focus{border-color:var(--tan);outline:none;box-shadow:0 0 0 3px rgba(193,127,58,.2);}
+.checkbox-group{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;}
+.check-label{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;font-weight:700;padding:6px 12px;border-radius:20px;background:rgba(0,0,0,.3);border:1px solid rgba(193,127,58,.2);transition:all .2s;color:var(--text-secondary);}
+.check-label input{display:none;}
+.check-label.checked{background:rgba(232,169,69,.15);border-color:var(--gold);color:var(--gold);}
+
+/* BUTTONS */
+.btn{padding:11px 20px;border-radius:12px;font-weight:900;font-size:13px;cursor:pointer;border:none;display:inline-flex;align-items:center;gap:7px;transition:all .15s;font-family:'Nunito',sans-serif;}
+.btn:hover{transform:translateY(-2px) scale(1.02);}
+.btn:disabled{opacity:.6;cursor:not-allowed;transform:none!important;}
+.btn-primary{background:linear-gradient(145deg,#1e6fa0,#0d4a6e);color:white;box-shadow:0 4px 0 #093a57;}
+.btn-success{background:linear-gradient(145deg,#3d8c20,#255c10);color:white;box-shadow:0 4px 0 #1a4010;}
+.btn-danger{background:linear-gradient(145deg,#c0392b,#8b1a10);color:white;box-shadow:0 4px 0 #6b1008;}
+.btn-gold{background:linear-gradient(145deg,#e8a945,#c17f3a);color:#1a0900;box-shadow:0 4px 0 #8b5e20;}
+.btn-ghost{background:rgba(255,255,255,.05);color:var(--tan);border:1px solid rgba(193,127,58,.3);}
+.btn-fire{background:linear-gradient(145deg,#e85d04,#c04a00);color:white;box-shadow:0 4px 0 #8b3500;}
+.btn-sm{padding:7px 14px;font-size:11px;border-radius:9px;}
+.btn-xs{padding:4px 10px;font-size:10px;border-radius:8px;}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:200;padding:16px;}
+.modal-overlay.open{display:flex;}
+.modal{background:linear-gradient(145deg,#3d2200,#200f00);border-radius:22px;padding:24px;width:100%;max-width:580px;max-height:90vh;overflow-y:auto;border:1px solid var(--border);box-shadow:0 24px 80px rgba(0,0,0,.8);animation:modalPop .3s cubic-bezier(.34,1.4,.64,1);}
+body.light .modal{background:linear-gradient(145deg,#FFF8DC,#FFE4B5);}
+@keyframes modalPop{from{transform:scale(.85) translateY(30px);opacity:0;}to{transform:scale(1) translateY(0);opacity:1;}}
+.modal-title{font-family:'Fredoka One',cursive;font-size:24px;margin-bottom:20px;color:var(--gold);display:flex;align-items:center;gap:10px;}
+.modal-actions{display:flex;gap:10px;margin-top:20px;justify-content:flex-end;flex-wrap:wrap;}
+.modal-close{position:absolute;top:16px;right:16px;background:none;border:none;color:var(--tan);font-size:22px;cursor:pointer;}
+
+/* TABS dentro de modal */
+.modal-tabs{display:flex;gap:4px;margin-bottom:18px;background:rgba(0,0,0,.3);border-radius:12px;padding:4px;}
+body.light .modal-tabs{background:rgba(0,0,0,.08);}
+.modal-tab{flex:1;padding:8px;text-align:center;font-size:12px;font-weight:800;color:var(--tan);cursor:pointer;border-radius:9px;transition:all .2s;}
+.modal-tab.active{background:rgba(232,169,69,.2);color:var(--gold);}
+.modal-panel{display:none;}
+.modal-panel.active{display:block;}
+
+/* KIDS */
+.kids-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;}
+.kid-card{border-radius:16px;padding:16px;cursor:pointer;transition:transform .3s,box-shadow .3s;position:relative;}
+.kid-card:hover{transform:translateY(-5px) scale(1.02);}
+.kid-card.swim{background:linear-gradient(145deg,#0c3d5e,#0a2540);border:1px solid #1e6fa0;}
+.kid-card.box{background:linear-gradient(145deg,#5e1010,#3d0808);border:1px solid #9e1a1a;}
+.kid-card.self{background:linear-gradient(145deg,#0f3d18,#082810);border:1px solid #1a6b2a;}
+.kid-card.fit{background:linear-gradient(145deg,#5e3d00,#3d2500);border:1px solid #9e6600;}
+.kid-card.multi{background:linear-gradient(145deg,#2d1060,#1a0840);border:1px solid #5e2fa0;}
+.kid-name{font-weight:900;font-size:16px;color:var(--sand);margin-bottom:2px;}
+.kid-age{color:rgba(245,222,179,.6);font-size:12px;margin-bottom:8px;}
+.kid-actions{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap;}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:800;}
+.badge-swim{background:rgba(91,164,207,.2);color:#7EC8E3;}
+.badge-box{background:rgba(232,93,93,.2);color:#FF9A9A;}
+.badge-self{background:rgba(111,174,60,.2);color:#A8D874;}
+.badge-fit{background:rgba(232,169,69,.2);color:#FFD285;}
+.badge-ok{background:rgba(39,174,96,.2);color:#6debb5;}
+.badge-warn{background:rgba(232,93,4,.2);color:#ffaa6d;}
+.badge-miss{background:rgba(192,57,43,.2);color:#ff9090;}
+
+/* TEACHERS */
+.teacher-card{background:var(--card-bg);border-radius:16px;padding:18px;margin-bottom:12px;display:flex;gap:14px;align-items:flex-start;transition:transform .2s;border:1px solid var(--border);}
+.teacher-card:hover{transform:translateX(4px);}
+.teacher-avatar{width:54px;height:54px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;}
+
+/* SCHEDULE */
+.schedule-grid{display:grid;gap:3px;font-size:12px;overflow-x:auto;}
+.sch-head{background:linear-gradient(145deg,#3d2500,#2a1800);color:var(--gold);padding:8px 6px;text-align:center;font-weight:800;font-size:10px;border-radius:8px;}
+.sch-time{background:linear-gradient(145deg,#251500,#1a0f00);color:var(--tan);padding:10px 6px;text-align:center;font-weight:700;border-radius:8px;font-size:10px;}
+.sch-cell{padding:8px 5px;border-radius:8px;text-align:center;font-weight:700;min-height:54px;cursor:pointer;transition:transform .2s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;}
+.sch-cell:hover{transform:scale(1.05);z-index:2;position:relative;}
+.sch-cell.empty{background:rgba(255,255,255,.03);color:rgba(193,127,58,.2);}
+.swim-cell{background:linear-gradient(145deg,#0e4a72,#0a2d4d);color:#7EC8E3;}
+.box-cell{background:linear-gradient(145deg,#6b1010,#440a0a);color:#FF9A9A;}
+.self-cell{background:linear-gradient(145deg,#1a4d20,#0d2e12);color:#A8D874;}
+.fit-cell{background:linear-gradient(145deg,#6b4400,#422900);color:#FFD285;}
+
+/* ATTENDANCE */
+.att-row{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:12px;margin-bottom:6px;background:rgba(0,0,0,.2);transition:all .2s;}
+.att-row.present{background:rgba(45,90,27,.3);}
+.att-row.absent{background:rgba(150,20,10,.2);}
+.att-row.late{background:rgba(200,120,0,.2);}
+
+/* MEDICAL */
+.med-tag{display:inline-block;background:rgba(232,93,4,.2);color:#ffaa6d;border:1px solid rgba(232,93,4,.4);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:800;margin:2px;}
+.blood-badge{background:rgba(192,57,43,.3);color:#ff9090;border:1px solid rgba(192,57,43,.5);border-radius:8px;padding:4px 10px;font-size:12px;font-weight:900;}
+
+/* PAYMENTS */
+.pay-row{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-radius:12px;margin-bottom:8px;border:1px solid var(--border);background:rgba(0,0,0,.2);transition:all .2s;}
+.pay-row:hover{background:rgba(0,0,0,.35);}
+.pay-status{padding:3px 12px;border-radius:20px;font-size:11px;font-weight:900;}
+.pay-paid{background:rgba(39,174,96,.2);color:#6debb5;}
+.pay-pending{background:rgba(230,126,34,.2);color:#ffc080;}
+.pay-overdue{background:rgba(192,57,43,.2);color:#ff9090;}
+
+/* GALLERY */
+.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;}
+.gallery-item{aspect-ratio:1;border-radius:14px;overflow:hidden;position:relative;cursor:pointer;background:rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;font-size:40px;border:1px solid var(--border);transition:transform .2s;}
+.gallery-item:hover{transform:scale(1.05);}
+.gallery-item img{width:100%;height:100%;object-fit:cover;}
+.gallery-label{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.7);color:var(--sand);font-size:10px;font-weight:800;padding:4px 8px;}
+
+/* CHAT */
+.chat-bubble{max-width:80%;padding:10px 14px;border-radius:16px;margin-bottom:8px;font-size:13px;line-height:1.5;}
+.chat-me{background:linear-gradient(145deg,#1e6fa0,#0d4a6e);color:white;border-radius:16px 16px 4px 16px;align-self:flex-end;margin-left:auto;}
+.chat-them{background:var(--card-bg);color:var(--sand);border-radius:16px 16px 16px 4px;align-self:flex-start;border:1px solid var(--border);}
+.chat-time{font-size:9px;opacity:.6;margin-top:3px;}
+.chat-name{font-size:10px;font-weight:900;color:var(--tan);margin-bottom:3px;}
+.chat-container{display:flex;flex-direction:column;max-height:350px;overflow-y:auto;padding:8px;gap:4px;}
+.chat-input-row{display:flex;gap:8px;margin-top:10px;}
+
+/* CALENDAR */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:8px;}
+.cal-day-name{text-align:center;font-size:10px;font-weight:900;color:var(--tan);padding:6px 0;}
+.cal-day{min-height:60px;border-radius:10px;padding:6px;border:1px solid transparent;cursor:pointer;transition:all .2s;background:rgba(0,0,0,.2);}
+.cal-day:hover{border-color:var(--tan);background:rgba(193,127,58,.1);}
+.cal-day.today{border-color:var(--gold);background:rgba(232,169,69,.1);}
+.cal-day.other-month{opacity:.3;}
+.cal-day-num{font-size:13px;font-weight:800;color:var(--sand);}
+.cal-event{font-size:9px;padding:2px 5px;border-radius:6px;margin-top:2px;font-weight:800;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;}
+
+/* NOTIFICATIONS */
+.notif-item{display:flex;gap:12px;padding:12px;border-radius:12px;margin-bottom:8px;background:rgba(0,0,0,.2);border-left:3px solid var(--tan);transition:all .2s;}
+.notif-item.unread{background:rgba(232,169,69,.08);border-left-color:var(--gold);}
+.notif-item.alert{border-left-color:var(--fire);}
+.notif-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:5px;}
+.notif-dot.read{background:transparent;border:2px solid rgba(193,127,58,.4);}
+
+/* SEARCH */
+.search-box{background:rgba(0,0,0,.3);border-radius:14px;padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;gap:10px;border:1px solid var(--border);}
+body.light .search-box{background:rgba(255,255,255,.5);}
+.search-box input{border:none;background:transparent;flex:1;color:var(--text-primary);font-size:14px;}
+
+/* FILTER */
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
+.filter-btn{padding:6px 14px;border-radius:20px;font-size:11px;font-weight:800;cursor:pointer;border:1px solid rgba(193,127,58,.2);background:rgba(0,0,0,.3);color:var(--tan);transition:all .2s;}
+.filter-btn.active,.filter-btn:hover{background:rgba(232,169,69,.15);border-color:var(--gold);color:var(--gold);}
+
+/* SECTION DIVIDER */
+.section-divider{background:rgba(193,127,58,.1);border-radius:10px;padding:10px 14px;margin:14px 0;border-left:3px solid var(--tan);color:var(--tan);font-weight:800;font-size:13px;}
+
+/* ALERT BOX */
+.alert-box{padding:12px 16px;border-radius:12px;margin-bottom:12px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:10px;}
+.alert-warn{background:rgba(230,126,34,.15);border:1px solid rgba(230,126,34,.4);color:#ffc080;}
+.alert-danger{background:rgba(192,57,43,.15);border:1px solid rgba(192,57,43,.4);color:#ff9090;}
+.alert-ok{background:rgba(39,174,96,.15);border:1px solid rgba(39,174,96,.4);color:#6debb5;}
+.alert-info{background:rgba(91,164,207,.15);border:1px solid rgba(91,164,207,.4);color:#7EC8E3;}
+
+/* CHARTS */
+.charts-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:20px;}
+.chart-card{background:rgba(0,0,0,.25);border-radius:16px;padding:16px;border:1px solid var(--border);}
+body.light .chart-card{background:rgba(0,0,0,.05);}
+canvas{max-height:220px;width:100%!important;}
+
+/* CONTACT */
+.contact-card{background:var(--card-bg);border-radius:16px;padding:18px 20px;margin-bottom:12px;border-left:4px solid var(--tan);transition:transform .2s;border:1px solid var(--border);}
+.contact-card:hover{transform:translateX(3px);}
+
+/* PROGRESS BAR */
+.progress-bar{height:8px;background:rgba(0,0,0,.3);border-radius:4px;overflow:hidden;margin-top:6px;}
+.progress-fill{height:100%;border-radius:4px;transition:width .5s ease;}
+
+/* TOAST */
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(90px);background:linear-gradient(135deg,#3d2500,#2a1500);color:var(--sand);padding:12px 24px;border-radius:30px;font-weight:800;font-size:13px;border:1px solid rgba(193,127,58,.4);transition:transform .4s cubic-bezier(.34,1.56,.64,1);z-index:500;white-space:nowrap;max-width:90vw;text-align:center;}
+#toast.show{transform:translateX(-50%) translateY(0);}
+#toast.error{background:linear-gradient(135deg,#5c1010,#3d0808);border-color:rgba(192,57,43,.4);}
+
+/* ROLE BADGE */
+.role-badge{padding:3px 10px;border-radius:20px;font-size:10px;font-weight:900;text-transform:uppercase;}
+.role-director{background:rgba(232,169,69,.2);color:var(--gold);border:1px solid rgba(232,169,69,.4);}
+.role-monitor{background:rgba(91,164,207,.2);color:#7EC8E3;border:1px solid rgba(91,164,207,.4);}
+.role-admin{background:rgba(111,174,60,.2);color:#A8D874;border:1px solid rgba(111,174,60,.4);}
+
+/* LOGIN */
+#loginScreen{position:fixed;inset:0;z-index:5000;background:radial-gradient(ellipse at 50% 40%,#2D1800,#0d0800);display:flex;align-items:center;justify-content:center;padding:24px;}
+.login-card{background:linear-gradient(145deg,#3d2200,#200f00);border-radius:24px;padding:32px 28px;width:100%;max-width:380px;border:1px solid rgba(193,127,58,.3);box-shadow:0 24px 80px rgba(0,0,0,.8);}
+.login-title{font-family:'Fredoka One',cursive;font-size:32px;background:linear-gradient(135deg,#E8A945,#F5DEB3);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-align:center;margin-bottom:4px;}
+.login-sub{text-align:center;color:var(--tan);font-size:13px;margin-bottom:24px;}
+.login-role{border:2px solid var(--border);border-radius:12px;padding:14px;cursor:pointer;margin-bottom:8px;transition:all .2s;display:flex;align-items:center;gap:12px;}
+.login-role:hover,.login-role.selected{border-color:var(--gold);background:rgba(232,169,69,.1);}
+.login-role-icon{font-size:28px;}
+.login-role-name{font-weight:900;color:var(--sand);}
+.login-role-desc{font-size:11px;color:var(--tan);}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:rgba(0,0,0,.2);}
+::-webkit-scrollbar-thumb{background:rgba(193,127,58,.4);border-radius:3px;}
+
+/* RESPONSIVE */
+@media(max-width:600px){.stats-row{grid-template-columns:repeat(2,1fr);}.kids-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen" style="display:none;">
+  <div class="login-card">
+    <div style="text-align:center;font-size:60px;margin-bottom:12px;">🏕️</div>
+    <div class="login-title">CampApp Pro</div>
+    <div class="login-sub">Selecciona tu rol para continuar</div>
+    <div id="loginRoles">
+      <div class="login-role" onclick="selectRole('director')">
+        <div class="login-role-icon">👑</div>
+        <div><div class="login-role-name">Director</div><div class="login-role-desc">Acceso completo al sistema</div></div>
+      </div>
+      <div class="login-role" onclick="selectRole('monitor')">
+        <div class="login-role-icon">🏃</div>
+        <div><div class="login-role-name">Monitor</div><div class="login-role-desc">Asistencia y actividades</div></div>
+      </div>
+      <div class="login-role" onclick="selectRole('admin')">
+        <div class="login-role-icon">📋</div>
+        <div><div class="login-role-name">Administrativo</div><div class="login-role-desc">Pagos, contactos y reportes</div></div>
+      </div>
+    </div>
+    <button class="btn btn-gold" style="width:100%;justify-content:center;margin-top:16px;" onclick="doLogin()">Entrar al Campamento 🏕️</button>
+  </div>
+</div>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-tent">🏕️</div>
+  <div class="splash-title">CampApp Pro</div>
+  <div class="splash-sub">Versión 2.0 — Gestión Completa</div>
+  <div class="splash-bar"><div class="splash-progress"></div></div>
+</div>
+
+<div id="appShell" style="display:none;">
+<header>
+  <div class="logo">🏕️ CampApp Pro</div>
+  <div class="header-right">
+    <button class="header-btn" onclick="showPage('notificaciones')">🔔<span id="notifBadge" class="notif-badge" style="display:none">0</span></button>
+    <button class="header-btn" onclick="toggleTheme()">🌓</button>
+    <button class="header-btn" onclick="doLogout()" id="roleLabel">👑 Director</button>
+  </div>
+</header>
+
+<nav id="mainNav">
+  <div class="tab active" onclick="showPage('dashboard')">🏠 Inicio</div>
+  <div class="tab" onclick="showPage('calendario')">📅 Calendario</div>
+  <div class="tab" onclick="showPage('ninos')">👦 Niños</div>
+  <div class="tab" onclick="showPage('profesores')">👨‍🏫 Profes</div>
+  <div class="tab" onclick="showPage('contactos')">📞 Contactos</div>
+  <div class="tab" onclick="showPage('asistencia')">✅ Asistencia</div>
+  <div class="tab" onclick="showPage('pagos')">💰 Pagos</div>
+  <div class="tab" onclick="showPage('galeria')">📸 Galería</div>
+  <div class="tab" onclick="showPage('chat')">💬 Chat</div>
+  <div class="tab" onclick="showPage('reportes')">📊 Reportes</div>
+</nav>
+
+<!-- DASHBOARD -->
+<div class="page active" id="page-dashboard">
+  <h1 class="page-title">🏕️ Panel General</h1>
+  <p class="page-sub" id="dashSub">Bienvenido al campamento</p>
+  <div id="alertsBar"></div>
+  <div class="stats-row" id="statsRow"></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;">
+    <div class="card">
+      <div class="card-title">📋 Actividades Hoy</div>
+      <div id="actividadesHoy"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">⚠️ Alertas Médicas</div>
+      <div id="medAlertas"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">⚡ Acciones Rápidas</div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;">
+      <button class="btn btn-primary" onclick="openKidModal()">➕ Niño</button>
+      <button class="btn btn-success" onclick="openTeacherModal()">➕ Profesor</button>
+      <button class="btn btn-gold" onclick="showPage('asistencia')">✅ Asistencia</button>
+      <button class="btn btn-fire" onclick="showPage('pagos')">💰 Pagos</button>
+      <button class="btn btn-ghost" onclick="exportBackup()">⬇️ Backup</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('importFile').click()">⬆️ Restaurar</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">📊 Asistencia esta semana</div>
+    <div class="chart-card"><canvas id="dashChart"></canvas></div>
+  </div>
+</div>
+
+<!-- CALENDARIO -->
+<div class="page" id="page-calendario">
+  <h1 class="page-title">📅 Calendario</h1>
+  <p class="page-sub">Vista mensual de actividades</p>
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <button class="btn btn-ghost btn-sm" onclick="changeMonth(-1)">‹ Anterior</button>
+      <span id="calMonthLabel" style="font-weight:900;font-size:16px;color:var(--gold);"></span>
+      <button class="btn btn-ghost btn-sm" onclick="changeMonth(1)">Siguiente ›</button>
+    </div>
+    <div class="cal-grid" id="calDayNames"></div>
+    <div class="cal-grid" id="calGrid"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">🗒️ Horario Semanal</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+      <span class="badge badge-swim">🏊 Natación</span>
+      <span class="badge badge-box">🥊 Box</span>
+      <span class="badge badge-self">🥋 Defensa</span>
+      <span class="badge badge-fit">🏋️ Física</span>
+    </div>
+    <div style="overflow-x:auto;"><div class="schedule-grid" id="scheduleGrid" style="min-width:480px;"></div></div>
+    <div id="director-only-cal" style="margin-top:12px;"></div>
+  </div>
+</div>
+
+<!-- NIÑOS -->
+<div class="page" id="page-ninos">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:6px;">
+    <h1 class="page-title">👦 Niños</h1>
+    <button class="btn btn-primary" onclick="openKidModal()">➕ Agregar</button>
+  </div>
+  <p class="page-sub" id="kidCount">Cargando...</p>
+  <div class="search-box"><span>🔍</span><input type="text" placeholder="Buscar por nombre, actividad..." id="kidSearch" oninput="renderKids()"></div>
+  <div class="filter-row">
+    <button class="filter-btn active" onclick="setFilter('all')" id="f-all">Todos</button>
+    <button class="filter-btn" onclick="setFilter('natacion')" id="f-natacion">🏊 Natación</button>
+    <button class="filter-btn" onclick="setFilter('box')" id="f-box">🥊 Box</button>
+    <button class="filter-btn" onclick="setFilter('defensa')" id="f-defensa">🥋 Defensa</button>
+    <button class="filter-btn" onclick="setFilter('fisica')" id="f-fisica">🏋️ Física</button>
+    <button class="filter-btn" onclick="setFilter('medico')" id="f-medico">⚠️ Médico</button>
+  </div>
+  <div class="kids-grid" id="kidsGrid"></div>
+</div>
+
+<!-- PROFESORES -->
+<div class="page" id="page-profesores">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:6px;">
+    <h1 class="page-title">👨‍🏫 Profesores</h1>
+    <button class="btn btn-success" onclick="openTeacherModal()">➕ Agregar</button>
+  </div>
+  <p class="page-sub">Equipo del campamento</p>
+  <div id="teacherList"></div>
+</div>
+
+<!-- CONTACTOS -->
+<div class="page" id="page-contactos">
+  <h1 class="page-title">📞 Contactos</h1>
+  <p class="page-sub">Información de padres y tutores</p>
+  <div class="search-box"><span>🔍</span><input type="text" placeholder="Buscar..." id="contactSearch" oninput="renderContacts()"></div>
+  <div id="contactList"></div>
+</div>
+
+<!-- ASISTENCIA -->
+<div class="page" id="page-asistencia">
+  <h1 class="page-title">✅ Asistencia</h1>
+  <p class="page-sub">Control diario de presencia</p>
+  <div class="card">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Fecha</label>
+        <input type="date" id="attDate">
+      </div>
+      <div class="form-group">
+        <label>Actividad</label>
+        <select id="attActivity">
+          <option value="all">Todos</option>
+          <option value="natacion">🏊 Natación</option>
+          <option value="box">🥊 Box</option>
+          <option value="defensa">🥋 Defensa Personal</option>
+          <option value="fisica">🏋️ Física</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+      <button class="btn btn-success btn-sm" onclick="markAllPresent()">✅ Marcar todos presentes</button>
+      <button class="btn btn-danger btn-sm" onclick="markAllAbsent()">❌ Marcar todos ausentes</button>
+      <button class="btn btn-gold btn-sm" onclick="exportAttendance()">⬇️ Exportar Excel</button>
+    </div>
+  </div>
+  <div id="attList"></div>
+  <div class="card" style="margin-top:16px;">
+    <div class="card-title">📊 Resumen del día</div>
+    <div id="attSummary"></div>
+  </div>
+</div>
+
+<!-- PAGOS -->
+<div class="page" id="page-pagos">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:6px;">
+    <h1 class="page-title">💰 Pagos</h1>
+    <button class="btn btn-gold" onclick="openPaymentModal()">➕ Registrar Pago</button>
+  </div>
+  <p class="page-sub">Control de cuotas y pagos</p>
+  <div class="stats-row" id="payStats"></div>
+  <div class="filter-row">
+    <button class="filter-btn active" onclick="setPayFilter('all')" id="pf-all">Todos</button>
+    <button class="filter-btn" onclick="setPayFilter('paid')" id="pf-paid">✅ Al día</button>
+    <button class="filter-btn" onclick="setPayFilter('pending')" id="pf-pending">⏳ Pendiente</button>
+    <button class="filter-btn" onclick="setPayFilter('overdue')" id="pf-overdue">🔴 Vencido</button>
+  </div>
+  <div id="payList"></div>
+</div>
+
+<!-- GALERÍA -->
+<div class="page" id="page-galeria">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:6px;">
+    <h1 class="page-title">📸 Galería</h1>
+    <button class="btn btn-primary" onclick="openPhotoModal()">➕ Agregar Foto</button>
+  </div>
+  <p class="page-sub">Momentos del campamento</p>
+  <div class="filter-row">
+    <button class="filter-btn active" onclick="setGalFilter('all')" id="gf-all">Todas</button>
+    <button class="filter-btn" onclick="setGalFilter('natacion')" id="gf-natacion">🏊 Natación</button>
+    <button class="filter-btn" onclick="setGalFilter('box')" id="gf-box">🥊 Box</button>
+    <button class="filter-btn" onclick="setGalFilter('defensa')" id="gf-defensa">🥋 Defensa</button>
+    <button class="filter-btn" onclick="setGalFilter('fisica')" id="gf-fisica">🏋️ Física</button>
+    <button class="filter-btn" onclick="setGalFilter('general')" id="gf-general">🏕️ General</button>
+  </div>
+  <div class="gallery-grid" id="galleryGrid"></div>
+</div>
+
+<!-- CHAT -->
+<div class="page" id="page-chat">
+  <h1 class="page-title">💬 Chat Interno</h1>
+  <p class="page-sub">Comunicación entre el equipo</p>
+  <div class="card">
+    <div class="chat-container" id="chatContainer"></div>
+    <div class="chat-input-row">
+      <input type="text" id="chatInput" placeholder="Escribe un mensaje..." style="flex:1;" onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="btn btn-primary btn-sm" onclick="sendChat()">Enviar ▶</button>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICACIONES -->
+<div class="page" id="page-notificaciones">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+    <h1 class="page-title">🔔 Notificaciones</h1>
+    <button class="btn btn-ghost btn-sm" onclick="markAllNotifsRead()">✓ Marcar todas leídas</button>
+  </div>
+  <div id="notifList"></div>
+</div>
+
+<!-- REPORTES -->
+<div class="page" id="page-reportes">
+  <h1 class="page-title">📊 Reportes</h1>
+  <p class="page-sub">Estadísticas y análisis</p>
+  <div class="stats-row" id="reportStats"></div>
+  <div class="charts-row">
+    <div class="chart-card"><div style="color:var(--gold);font-weight:900;margin-bottom:10px;">📊 Niños por Actividad</div><canvas id="actChart"></canvas></div>
+    <div class="chart-card"><div style="color:var(--gold);font-weight:900;margin-bottom:10px;">📅 Asistencia Semanal</div><canvas id="attChart"></canvas></div>
+  </div>
+  <div class="charts-row">
+    <div class="chart-card"><div style="color:var(--gold);font-weight:900;margin-bottom:10px;">💰 Estado de Pagos</div><canvas id="payChart"></canvas></div>
+    <div class="chart-card"><div style="color:var(--gold);font-weight:900;margin-bottom:10px;">📈 Edades</div><canvas id="ageChart"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-title">📋 Top — Asistencia</div>
+    <div id="topAttendance"></div>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+    <button class="btn btn-gold" onclick="exportExcel()">⬇️ Exportar Excel</button>
+    <button class="btn btn-ghost" onclick="exportBackup()">💾 Backup JSON</button>
+  </div>
+</div>
+
+</div><!-- /appShell -->
+
+<!-- ═══════ MODALS ═══════ -->
+
+<!-- KID MODAL -->
+<div class="modal-overlay" id="kidModal">
+<div class="modal" style="position:relative;">
+  <div class="modal-title" id="kidModalTitle">👦 Agregar Niño</div>
+  <div class="modal-tabs">
+    <div class="modal-tab active" onclick="switchKidTab('info')">📋 Info</div>
+    <div class="modal-tab" onclick="switchKidTab('medico')">🏥 Médico</div>
+    <div class="modal-tab" onclick="switchKidTab('contacto')">📞 Contacto</div>
+  </div>
+  <!-- INFO TAB -->
+  <div class="modal-panel active" id="kidTab-info">
+    <div class="form-grid">
+      <div class="form-group"><label>Nombre *</label><input id="kNombre" placeholder="Nombre completo"></div>
+      <div class="form-group"><label>Edad *</label><input type="number" id="kEdad" min="4" max="18" placeholder="Años"></div>
+      <div class="form-group"><label>Género</label>
+        <select id="kGenero"><option value="M">Masculino</option><option value="F">Femenino</option><option value="O">Otro</option></select>
+      </div>
+      <div class="form-group"><label>Grupo</label>
+        <select id="kGrupo"><option value="A">Grupo A</option><option value="B">Grupo B</option><option value="C">Grupo C</option></select>
+      </div>
+      <div class="form-group full"><label>Actividades *</label>
+        <div class="checkbox-group" id="kActividades">
+          <label class="check-label"><input type="checkbox" value="natacion" onchange="toggleCheck(this)">🏊 Natación</label>
+          <label class="check-label"><input type="checkbox" value="box" onchange="toggleCheck(this)">🥊 Box</label>
+          <label class="check-label"><input type="checkbox" value="defensa" onchange="toggleCheck(this)">🥋 Defensa</label>
+          <label class="check-label"><input type="checkbox" value="fisica" onchange="toggleCheck(this)">🏋️ Física</label>
+        </div>
+      </div>
+      <div class="form-group full"><label>Notas</label><textarea id="kNotas" rows="2" placeholder="Observaciones generales..."></textarea></div>
+    </div>
+  </div>
+  <!-- MÉDICO TAB -->
+  <div class="modal-panel" id="kidTab-medico">
+    <div class="form-grid">
+      <div class="form-group"><label>Tipo de Sangre</label>
+        <select id="kSangre"><option value="">-</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select>
+      </div>
+      <div class="form-group"><label>Médico</label><input id="kMedico" placeholder="Nombre del médico"></div>
+      <div class="form-group full"><label>Alergias</label><input id="kAlergias" placeholder="Ej: Penicilina, maní, látex..."></div>
+      <div class="form-group full"><label>Medicamentos actuales</label><input id="kMedicamentos" placeholder="Ej: Ritalin 10mg — mañana..."></div>
+      <div class="form-group full"><label>Condiciones / Notas médicas</label><textarea id="kCondiciones" rows="2" placeholder="Diabetes, asma, epilepsia..."></textarea></div>
+      <div class="form-group"><label>Seguro Médico</label><input id="kSeguro" placeholder="Empresa / N° póliza"></div>
+      <div class="form-group"><label>Restricciones físicas</label><input id="kRestricciones" placeholder="Ej: No correr más de 10 min"></div>
+    </div>
+  </div>
+  <!-- CONTACTO TAB -->
+  <div class="modal-panel" id="kidTab-contacto">
+    <div class="section-divider">👨‍👩‍👧 Padre / Madre</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Nombre</label><input id="kPadreNombre" placeholder="Nombre completo"></div>
+      <div class="form-group"><label>Teléfono</label><input id="kPadreTel" type="tel" placeholder="+52 55 1234 5678"></div>
+      <div class="form-group full"><label>Email</label><input id="kPadreEmail" type="email" placeholder="correo@ejemplo.com"></div>
+    </div>
+    <div class="section-divider">🚨 Contacto de Emergencia</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Nombre</label><input id="kEmgNombre" placeholder="Nombre completo"></div>
+      <div class="form-group"><label>Relación</label><input id="kEmgRelacion" placeholder="Tío, abuela..."></div>
+      <div class="form-group"><label>Teléfono</label><input id="kEmgTel" type="tel" placeholder="+52 55 1234 5678"></div>
+      <div class="form-group"><label>Tel. Alternativo</label><input id="kEmgTel2" type="tel" placeholder="+52 55 8765 4321"></div>
+    </div>
+    <div class="section-divider">📝 Autorización</div>
+    <div class="form-group full"><label>Firma Digital (nombre del autorizante)</label><input id="kFirma" placeholder="Escribe nombre completo como firma"></div>
+    <div id="kFirmaFecha" style="font-size:11px;color:var(--tan);margin-top:4px;"></div>
+  </div>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" onclick="closeModal('kidModal')">Cancelar</button>
+    <button class="btn btn-primary" onclick="saveKid()">💾 Guardar</button>
+  </div>
+</div>
+</div>
+
+<!-- TEACHER MODAL -->
+<div class="modal-overlay" id="teacherModal">
+<div class="modal" style="position:relative;">
+  <div class="modal-title">👨‍🏫 Profesor</div>
+  <div class="form-grid">
+    <div class="form-group"><label>Nombre *</label><input id="tNombre" placeholder="Nombre completo"></div>
+    <div class="form-group"><label>Especialidad *</label>
+      <select id="tSpec"><option value="natacion">🏊 Natación</option><option value="box">🥊 Box</option><option value="defensa">🥋 Defensa Personal</option><option value="fisica">🏋️ Acondicionamiento Físico</option><option value="coordinador">🎯 Coordinador General</option></select>
+    </div>
+    <div class="form-group"><label>Teléfono</label><input id="tTel" type="tel" placeholder="+52 55 1234 5678"></div>
+    <div class="form-group"><label>Email</label><input id="tEmail" type="email" placeholder="correo@ejemplo.com"></div>
+    <div class="form-group full"><label>Emoji / Avatar</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;" id="avatarPicker">
+        <span onclick="selectAvatar(this)" style="font-size:28px;cursor:pointer;padding:4px;border-radius:8px;" class="av-sel">👨‍🏫</span>
+        <span onclick="selectAvatar(this)" style="font-size:28px;cursor:pointer;padding:4px;border-radius:8px;">👩‍🏫</span>
+        <span onclick="selectAvatar(this)" style="font-size:28px;cursor:pointer;padding:4px;border-radius:8px;">🏊‍♂️</span>
+        <span onclick="selectAvatar(this)" style="font-size:28px;cursor:pointer;padding:4px;border-radius:8px;">🥊</span>
+        <span onclick="selectAvatar(this)" style="font-size:28px;cursor:pointer;padding:4px;border-radius:8px;">🥋</span>
+        <span onclick="selectAvatar(this)" style="font-size:28px;cursor:pointer;padding:4px;border-radius:8px;">🏋️</span>
+        <span onclick="selectAvatar(this)" style="font-size:28px;cursor:pointer;padding:4px;border-radius:8px;">⚽</span>
+      </div>
+    </div>
+    <div class="form-group full"><label>Notas</label><textarea id="tNotas" rows="2" placeholder="Certificaciones, horario..."></textarea></div>
+  </div>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" onclick="closeModal('teacherModal')">Cancelar</button>
+    <button class="btn btn-success" onclick="saveTeacher()">💾 Guardar</button>
+  </div>
+</div>
+</div>
+
+<!-- KID DETAIL MODAL -->
+<div class="modal-overlay" id="kidDetailModal">
+<div class="modal" style="position:relative;max-width:620px;">
+  <div class="modal-title" id="kdTitle"></div>
+  <div class="modal-tabs">
+    <div class="modal-tab active" onclick="switchKdTab('info')">📋 Info</div>
+    <div class="modal-tab" onclick="switchKdTab('medico')">🏥 Médico</div>
+    <div class="modal-tab" onclick="switchKdTab('contacto')">📞 Contacto</div>
+    <div class="modal-tab" onclick="switchKdTab('historial')">📅 Historial</div>
+  </div>
+  <div id="kdContent"></div>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" onclick="closeModal('kidDetailModal')">Cerrar</button>
+    <button class="btn btn-danger btn-sm" onclick="deleteKidFromDetail()">🗑️ Eliminar</button>
+    <button class="btn btn-gold" onclick="editKidFromDetail()">✏️ Editar</button>
+  </div>
+</div>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div class="modal-overlay" id="paymentModal">
+<div class="modal">
+  <div class="modal-title">💰 Registrar Pago</div>
+  <div class="form-grid">
+    <div class="form-group full"><label>Niño *</label>
+      <select id="payKid"><option value="">Selecciona...</option></select>
+    </div>
+    <div class="form-group"><label>Monto *</label><input type="number" id="payAmount" placeholder="0.00"></div>
+    <div class="form-group"><label>Concepto</label>
+      <select id="payConcept">
+        <option value="mensualidad">Mensualidad</option>
+        <option value="inscripcion">Inscripción</option>
+        <option value="material">Material</option>
+        <option value="excursion">Excursión</option>
+        <option value="otro">Otro</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Fecha *</label><input type="date" id="payDate"></div>
+    <div class="form-group"><label>Estado</label>
+      <select id="payStatus">
+        <option value="paid">✅ Pagado</option>
+        <option value="pending">⏳ Pendiente</option>
+        <option value="overdue">🔴 Vencido</option>
+      </select>
+    </div>
+    <div class="form-group full"><label>Notas</label><input id="payNotes" placeholder="Referencia, método de pago..."></div>
+  </div>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" onclick="closeModal('paymentModal')">Cancelar</button>
+    <button class="btn btn-gold" onclick="savePayment()">💾 Guardar</button>
+  </div>
+</div>
+</div>
+
+<!-- PHOTO MODAL -->
+<div class="modal-overlay" id="photoModal">
+<div class="modal">
+  <div class="modal-title">📸 Agregar Foto</div>
+  <div class="form-grid">
+    <div class="form-group full"><label>Emoji representativo</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;" id="photoPicker">
+        <span onclick="selectPhoto(this)" style="font-size:32px;cursor:pointer;padding:6px;border-radius:8px;" class="ph-sel">🏊</span>
+        <span onclick="selectPhoto(this)" style="font-size:32px;cursor:pointer;padding:6px;border-radius:8px;">🥊</span>
+        <span onclick="selectPhoto(this)" style="font-size:32px;cursor:pointer;padding:6px;border-radius:8px;">🥋</span>
+        <span onclick="selectPhoto(this)" style="font-size:32px;cursor:pointer;padding:6px;border-radius:8px;">🏋️</span>
+        <span onclick="selectPhoto(this)" style="font-size:32px;cursor:pointer;padding:6px;border-radius:8px;">🏕️</span>
+        <span onclick="selectPhoto(this)" style="font-size:32px;cursor:pointer;padding:6px;border-radius:8px;">⛺</span>
+        <span onclick="selectPhoto(this)" style="font-size:32px;cursor:pointer;padding:6px;border-radius:8px;">🎉</span>
+        <span onclick="selectPhoto(this)" style="font-size:32px;cursor:pointer;padding:6px;border-radius:8px;">🏆</span>
+        <span onclick="selectPhoto(this)" style="font-size:32px;cursor:pointer;padding:6px;border-radius:8px;">🌲</span>
+        <span onclick="selectPhoto(this)" style="font-size:32px;cursor:pointer;padding:6px;border-radius:8px;">🔥</span>
+      </div>
+    </div>
+    <div class="form-group full"><label>Título</label><input id="photoTitle" placeholder="Descripción de la foto"></div>
+    <div class="form-group"><label>Actividad</label>
+      <select id="photoCategory">
+        <option value="natacion">🏊 Natación</option>
+        <option value="box">🥊 Box</option>
+        <option value="defensa">🥋 Defensa</option>
+        <option value="fisica">🏋️ Física</option>
+        <option value="general">🏕️ General</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Fecha</label><input type="date" id="photoDate"></div>
+  </div>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" onclick="closeModal('photoModal')">Cancelar</button>
+    <button class="btn btn-primary" onclick="savePhoto()">➕ Agregar</button>
+  </div>
+</div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════
+let DB = {
+  kids:[],teachers:[],classes:[],attendance:{},payments:[],gallery:[],chat:[],notifications:[],
+  settings:{theme:'dark',campName:'Campamento Infantil',currentMonth:null}
+};
+let currentRole = 'director';
+let kidFilter = 'all';
+let payFilter = 'all';
+let galFilter = 'all';
+let editKidId = null;
+let selectedAvatar = '👨‍🏫';
+let selectedPhoto = '🏊';
+let viewingKidId = null;
+let calYear, calMonth;
+let charts = {};
+
+// ══════════════════════════════════════════
+//  LOAD / SAVE
+// ══════════════════════════════════════════
+function save(){localStorage.setItem('campapp2',JSON.stringify(DB));}
+function load(){
+  const d=localStorage.getItem('campapp2');
+  if(d){try{DB=JSON.parse(d);}catch(e){}}
+  if(!DB.kids)DB.kids=[];
+  if(!DB.teachers)DB.teachers=[];
+  if(!DB.classes)DB.classes=[];
+  if(!DB.attendance)DB.attendance={};
+  if(!DB.payments)DB.payments=[];
+  if(!DB.gallery)DB.gallery=[];
+  if(!DB.chat)DB.chat=[];
+  if(!DB.notifications)DB.notifications=[];
+  if(!DB.settings)DB.settings={};
+  if(!DB.settings.theme)DB.settings.theme='dark';
+}
+
+// ══════════════════════════════════════════
+//  SEED DATA
+// ══════════════════════════════════════════
+function seedData(){
+  if(DB.kids.length>0)return;
+  const names=[
+    ['Mateo López',9,'natacion,box'],['Sofía García',11,'natacion,defensa'],
+    ['Diego Martínez',10,'box,fisica'],['Valentina Torres',8,'natacion'],
+    ['Sebastián Ruiz',12,'box,defensa,fisica'],['Camila Flores',10,'natacion,fisica'],
+    ['Andrés Castro',9,'defensa'],['Isabella Vargas',11,'natacion,box,defensa'],
+    ['Nicolás Morales',13,'fisica,box'],['Emma Jiménez',8,'natacion']
+  ];
+  names.forEach((n,i)=>{
+    const acts=n[2].split(',');
+    const medico = i===1||i===4||i===7;
+    DB.kids.push({
+      id:'k'+Date.now()+i,nombre:n[0],edad:n[1],genero:i%3===0?'M':i%3===1?'F':'M',
+      grupo:['A','B','C'][i%3],actividades:acts,notas:'',
+      medico:{sangre:['O+','A+','B+','O-'][i%4],alergias:medico?(i===1?'Penicilina':i===4?'Maní, látex':'Polvo'):'',
+        medicamentos:medico&&i===4?'Ritalin 10mg — mañana':'',condiciones:medico&&i===7?'Asma leve':'',
+        seguro:'SeguroMed '+( 1000+i),restricciones:'',medico:'Dr. Pérez'},
+      contacto:{padreNombre:['Carlos López','Ana García','Roberto Martínez','Laura Torres','Miguel Ruiz','Patricia Flores','Jorge Castro','Carmen Vargas','Héctor Morales','Gloria Jiménez'][i],
+        padreTel:'+52 55 '+Math.floor(1000+Math.random()*8999)+' '+Math.floor(1000+Math.random()*8999),
+        padreEmail:n[0].toLowerCase().replace(' ','.')+'.padre@mail.com',
+        emgNombre:'Abuelo '+n[0].split(' ')[1],emgRelacion:'Abuelo',
+        emgTel:'+52 55 '+Math.floor(1000+Math.random()*8999)+' '+Math.floor(1000+Math.random()*8999),emgTel2:'',
+        firma:['Carlos López','Ana García','Roberto Martínez','Laura Torres','Miguel Ruiz','Patricia Flores','Jorge Castro','Carmen Vargas','Héctor Morales','Gloria Jiménez'][i],
+        firmDate:new Date().toLocaleDateString('es-MX')
+      }
+    });
+  });
+  DB.teachers=[
+    {id:'t1',nombre:'Prof. Alejandro Vega',spec:'natacion',tel:'+52 55 1111 2222',email:'a.vega@camp.mx',avatar:'🏊‍♂️',notas:'Certificado FINA'},
+    {id:'t2',nombre:'Coach Brenda Solis',spec:'box',tel:'+52 55 2222 3333',email:'b.solis@camp.mx',avatar:'🥊',notas:'Campeona nacional 2018'},
+    {id:'t3',nombre:'Maestra Carmen Ríos',spec:'defensa',tel:'+52 55 3333 4444',email:'c.rios@camp.mx',avatar:'🥋',notas:'Cinturón negro 5° dan'},
+    {id:'t4',nombre:'Prof. Daniel Fuentes',spec:'fisica',tel:'+52 55 4444 5555',email:'d.fuentes@camp.mx',avatar:'🏋️',notas:'NSCA-CSCS certificado'},
+  ];
+  DB.classes=[
+    {id:'c1',act:'natacion',day:1,time:'09:00',dur:60,teacher:'Prof. Alejandro Vega'},
+    {id:'c2',act:'box',day:1,time:'10:30',dur:60,teacher:'Coach Brenda Solis'},
+    {id:'c3',act:'defensa',day:2,time:'09:00',dur:60,teacher:'Maestra Carmen Ríos'},
+    {id:'c4',act:'fisica',day:2,time:'11:00',dur:60,teacher:'Prof. Daniel Fuentes'},
+    {id:'c5',act:'natacion',day:3,time:'09:00',dur:60,teacher:'Prof. Alejandro Vega'},
+    {id:'c6',act:'box',day:3,time:'10:30',dur:60,teacher:'Coach Brenda Solis'},
+    {id:'c7',act:'defensa',day:4,time:'09:00',dur:60,teacher:'Maestra Carmen Ríos'},
+    {id:'c8',act:'fisica',day:4,time:'11:00',dur:60,teacher:'Prof. Daniel Fuentes'},
+    {id:'c9',act:'natacion',day:5,time:'09:00',dur:60,teacher:'Prof. Alejandro Vega'},
+    {id:'c10',act:'fisica',day:5,time:'11:00',dur:60,teacher:'Prof. Daniel Fuentes'},
+  ];
+  // Asistencia ejemplo
+  const today=new Date().toISOString().split('T')[0];
+  DB.attendance[today]={};
+  DB.kids.forEach((k,i)=>{
+    DB.attendance[today][k.id]=i<8?'present':i===8?'late':'absent';
+  });
+  // Pagos
+  DB.kids.forEach((k,i)=>{
+    DB.payments.push({
+      id:'p'+Date.now()+i,kidId:k.id,amount:1500,concept:'mensualidad',
+      date:new Date().toISOString().split('T')[0],
+      status:i<6?'paid':i<8?'pending':'overdue',notes:''
+    });
+  });
+  // Galería
+  const gals=[
+    {emoji:'🏊',title:'Clase de natación',cat:'natacion'},
+    {emoji:'🥊',title:'Entrenamiento de box',cat:'box'},
+    {emoji:'🥋',title:'Kata grupal',cat:'defensa'},
+    {emoji:'🏋️',title:'Acondicionamiento',cat:'fisica'},
+    {emoji:'🏕️',title:'Campamento nocturno',cat:'general'},
+    {emoji:'🎉',title:'Ceremonia de clausura',cat:'general'},
+  ];
+  gals.forEach((g,i)=>{
+    DB.gallery.push({id:'g'+i,...g,date:new Date().toISOString().split('T')[0]});
+  });
+  // Chat
+  DB.chat=[
+    {id:'ch1',user:'Prof. Alejandro',role:'monitor',msg:'Buenos días equipo! Listos para hoy 🏊',time:'08:00',date:new Date().toISOString().split('T')[0]},
+    {id:'ch2',user:'Coach Brenda',role:'monitor',msg:'Perfecto! Mi grupo está confirmado.',time:'08:05',date:new Date().toISOString().split('T')[0]},
+    {id:'ch3',user:'Director',role:'director',msg:'Recuerden que hoy hay revisión médica a las 12:00',time:'08:10',date:new Date().toISOString().split('T')[0]},
+  ];
+  // Notificaciones
+  DB.notifications=[
+    {id:'n1',title:'Pago vencido',msg:'2 niños tienen pagos vencidos.',type:'alert',unread:true,time:new Date().toISOString()},
+    {id:'n2',title:'Alerta médica',msg:'Sebastián Ruiz tiene alergias a maní. Verificar en comida.',type:'alert',unread:true,time:new Date().toISOString()},
+    {id:'n3',title:'Asistencia registrada',msg:'Asistencia del día registrada correctamente.',type:'info',unread:false,time:new Date().toISOString()},
+  ];
+  save();
+}
+
+// ══════════════════════════════════════════
+//  LOGIN
+// ══════════════════════════════════════════
+let selectedLoginRole='director';
+function selectRole(r){
+  selectedLoginRole=r;
+  document.querySelectorAll('.login-role').forEach(el=>el.classList.remove('selected'));
+  event.currentTarget.classList.add('selected');
+}
+function doLogin(){
+  currentRole=selectedLoginRole;
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('roleLabel').textContent = {director:'👑 Director',monitor:'🏃 Monitor',admin:'📋 Admin'}[currentRole];
+  applyRoleRestrictions();
+  document.getElementById('appShell').style.display='block';
+  initApp();
+}
+function doLogout(){
+  document.getElementById('appShell').style.display='none';
+  document.getElementById('loginScreen').style.display='flex';
+  document.querySelectorAll('.login-role').forEach(el=>el.classList.remove('selected'));
+}
+function applyRoleRestrictions(){
+  // Monitor no ve pagos ni reportes completos
+  const restricted = currentRole==='monitor' ? ['pagos'] : [];
+  document.querySelectorAll('.tab').forEach(t=>{
+    const page=t.getAttribute('onclick')||'';
+    // all tabs visible for simplicity, hide data in pages
+  });
+}
+
+// ══════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════
+function initApp(){
+  load();seedData();
+  const now=new Date();
+  calYear=now.getFullYear(); calMonth=now.getMonth();
+  document.getElementById('attDate').value=now.toISOString().split('T')[0];
+  document.getElementById('payDate').value=now.toISOString().split('T')[0];
+  document.getElementById('photoDate').value=now.toISOString().split('T')[0];
+  document.getElementById('kFirmaFecha').textContent='Fecha: '+now.toLocaleDateString('es-MX');
+  applyTheme();
+  renderAll();
+  updateNotifBadge();
+}
+
+function renderAll(){
+  renderDashboard();
+  renderSchedule();
+  renderCalendar();
+  renderKids();
+  renderTeachers();
+  renderContacts();
+  renderAttendance();
+  renderPayments();
+  renderGallery();
+  renderChat();
+  renderNotifs();
+  renderReports();
+}
+
+// ══════════════════════════════════════════
+//  THEME
+// ══════════════════════════════════════════
+function toggleTheme(){
+  DB.settings.theme = DB.settings.theme==='dark'?'light':'dark';
+  applyTheme(); save();
+}
+function applyTheme(){
+  document.body.classList.toggle('light', DB.settings.theme==='light');
+  document.querySelectorAll('input,select,textarea').forEach(el=>{
+    if(DB.settings.theme==='light'){el.style.background='rgba(255,255,255,0.7)';el.style.color='#3D1F00';}
+    else{el.style.background='rgba(0,0,0,0.3)';el.style.color='var(--sand)';}
+  });
+}
+
+// ══════════════════════════════════════════
+//  PAGE NAVIGATION
+// ══════════════════════════════════════════
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.tab').forEach(t=>{
+    if(t.getAttribute('onclick')===`showPage('${id}')`)t.classList.add('active');
+  });
+  if(id==='reportes')setTimeout(renderCharts,100);
+  if(id==='asistencia')renderAttendance();
+}
+
+// ══════════════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════════════
+function renderDashboard(){
+  const total=DB.kids.length;
+  const today=new Date().toISOString().split('T')[0];
+  const att=DB.attendance[today]||{};
+  const present=Object.values(att).filter(v=>v==='present').length;
+  const overdue=DB.payments.filter(p=>p.status==='overdue').length;
+  const medAlert=DB.kids.filter(k=>k.medico&&(k.medico.alergias||k.medico.medicamentos||k.medico.condiciones)).length;
+
+  document.getElementById('statsRow').innerHTML=`
+    <div class="stat" onclick="showPage('ninos')"><div class="stat-num" style="color:#7EC8E3">🏕️ ${total}</div><div class="stat-lbl">Niños</div></div>
+    <div class="stat" onclick="showPage('asistencia')"><div class="stat-num" style="color:#6debb5">✅ ${present}</div><div class="stat-lbl">Presentes hoy</div></div>
+    <div class="stat" onclick="showPage('profesores')"><div class="stat-num" style="color:#FFD285">🏫 ${DB.teachers.length}</div><div class="stat-lbl">Profes</div></div>
+    <div class="stat" onclick="showPage('pagos')"><div class="stat-num" style="color:#ff9090">💰 ${overdue}</div><div class="stat-lbl">Pagos vencidos</div></div>
+    <div class="stat"><div class="stat-num" style="color:#ffaa6d">⚠️ ${medAlert}</div><div class="stat-lbl">Alertas médicas</div></div>
+  `;
+
+  document.getElementById('dashSub').textContent=`Hoy ${new Date().toLocaleDateString('es-MX',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}`;
+
+  // Alertas
+  let alerts='';
+  if(overdue>0) alerts+=`<div class="alert-box alert-danger">🔴 ${overdue} niño(s) con pagos vencidos. <span style="cursor:pointer;text-decoration:underline;" onclick="showPage('pagos')">Ver pagos →</span></div>`;
+  if(medAlert>0) alerts+=`<div class="alert-box alert-warn">⚠️ ${medAlert} niño(s) con información médica especial. Revisa antes de actividades.</div>`;
+  if(present===total&&total>0) alerts+=`<div class="alert-box alert-ok">✅ Asistencia completa hoy — ¡Excelente!</div>`;
+  document.getElementById('alertsBar').innerHTML=alerts;
+
+  // Actividades hoy
+  const days=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  const dayIdx=new Date().getDay();
+  const todayClasses=DB.classes.filter(c=>c.day===dayIdx);
+  document.getElementById('actividadesHoy').innerHTML = todayClasses.length?
+    todayClasses.map(c=>`<div class="att-row" style="margin-bottom:6px;">
+      <div><span style="font-weight:900;color:var(--sand);">${actEmoji(c.act)} ${actName(c.act)}</span><br><span style="font-size:12px;color:var(--tan);">${c.time} · ${c.teacher}</span></div>
+      <span class="badge badge-${c.act}">${c.dur} min</span>
+    </div>`).join(''):
+    `<div style="color:var(--tan);font-size:13px;">📅 No hay clases programadas hoy (${days[dayIdx]})</div>`;
+
+  // Alertas médicas en dashboard
+  const medKids=DB.kids.filter(k=>k.medico&&(k.medico.alergias||k.medico.medicamentos||k.medico.condiciones));
+  document.getElementById('medAlertas').innerHTML = medKids.length?
+    medKids.map(k=>`<div class="att-row" style="margin-bottom:6px;">
+      <div><span style="font-weight:900;color:var(--sand);">${k.nombre}</span><br>
+      ${k.medico.alergias?`<span class="med-tag">⚠️ ${k.medico.alergias}</span>`:''}
+      ${k.medico.medicamentos?`<span class="med-tag">💊 ${k.medico.medicamentos}</span>`:''}
+      ${k.medico.condiciones?`<span class="med-tag">🏥 ${k.medico.condiciones}</span>`:''}
+      </div>
+      ${k.medico.sangre?`<span class="blood-badge">${k.medico.sangre}</span>`:''}
+    </div>`).join(''):
+    '<div style="color:var(--tan);font-size:13px;">✅ Sin alertas médicas activas</div>';
+
+  // Mini chart
+  if(charts.dash){charts.dash.destroy();delete charts.dash;}
+  const weekDays=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  const attData=weekDays.map((_,i)=>{
+    const d=new Date(); d.setDate(d.getDate()-(6-i));
+    const key=d.toISOString().split('T')[0];
+    const a=DB.attendance[key]||{};
+    return Object.values(a).filter(v=>v==='present').length;
+  });
+  const ctx=document.getElementById('dashChart');
+  if(ctx){charts.dash=new Chart(ctx,{type:'bar',data:{labels:weekDays,datasets:[{label:'Presentes',data:attData,backgroundColor:'rgba(232,169,69,.6)',borderColor:'#E8A945',borderWidth:2,borderRadius:8}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(255,255,255,.05)'},ticks:{color:'#C17F3A'}},y:{grid:{color:'rgba(255,255,255,.05)'},ticks:{color:'#C17F3A'},suggestedMax:DB.kids.length}}}});}
+}
+
+// ══════════════════════════════════════════
+//  SCHEDULE
+// ══════════════════════════════════════════
+const DAYS=['Lun','Mar','Mié','Jue','Vie'];
+const TIMES=['08:00','09:00','10:00','11:00','12:00','13:00'];
+
+function renderSchedule(){
+  const g=document.getElementById('scheduleGrid');
+  if(!g)return;
+  const cols=DAYS.length+1;
+  g.style.gridTemplateColumns=`70px repeat(${DAYS.length},1fr)`;
+  let html='<div class="sch-head">Hora</div>';
+  DAYS.forEach(d=>html+=`<div class="sch-head">${d}</div>`);
+  TIMES.forEach(t=>{
+    html+=`<div class="sch-time">${t}</div>`;
+    DAYS.forEach((_,di)=>{
+      const dayNum=di+1;
+      const cls=DB.classes.find(c=>c.day===dayNum&&c.time===t);
+      if(cls){
+        html+=`<div class="sch-cell ${cls.act}-cell" onclick="showClassDetail('${cls.id}')">
+          <div>${actEmoji(cls.act)}</div>
+          <div style="font-size:9px;">${actName(cls.act)}</div>
+          <div style="font-size:8px;opacity:.7;">${cls.teacher.split(' ').pop()}</div>
+        </div>`;
+      } else {
+        html+=`<div class="sch-cell empty">·</div>`;
+      }
+    });
+  });
+  g.innerHTML=html;
+  const dc=document.getElementById('director-only-cal');
+  if(dc) dc.innerHTML = currentRole==='director'?`<button class="btn btn-primary btn-sm" onclick="openClassModal()">➕ Agregar Clase</button>`:'';
+}
+
+function showClassDetail(id){
+  const cls=DB.classes.find(c=>c.id===id);
+  if(!cls)return;
+  toast(`${actEmoji(cls.act)} ${actName(cls.act)} — ${cls.time} con ${cls.teacher}`);
+}
+function openClassModal(){toast('Función disponible en versión Enterprise 🚀');}
+
+// ══════════════════════════════════════════
+//  CALENDAR
+// ══════════════════════════════════════════
+function renderCalendar(){
+  const label=document.getElementById('calMonthLabel');
+  if(!label)return;
+  const months=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  label.textContent=`${months[calMonth]} ${calYear}`;
+  const dayNames=document.getElementById('calDayNames');
+  dayNames.innerHTML=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'].map(d=>`<div class="cal-day-name">${d}</div>`).join('');
+  const grid=document.getElementById('calGrid');
+  const first=new Date(calYear,calMonth,1);
+  const last=new Date(calYear,calMonth+1,0);
+  const today=new Date();
+  let html='';
+  // Blanks
+  for(let i=0;i<first.getDay();i++) html+=`<div class="cal-day other-month"></div>`;
+  for(let d=1;d<=last.getDate();d++){
+    const date=new Date(calYear,calMonth,d);
+    const isToday=date.toDateString()===today.toDateString();
+    const dateStr=date.toISOString().split('T')[0];
+    const dayIdx=date.getDay();
+    const dayClasses=DB.classes.filter(c=>c.day===dayIdx);
+    const hasAtt=DB.attendance[dateStr];
+    let events='';
+    dayClasses.slice(0,2).forEach(c=>{
+      events+=`<div class="cal-event" style="background:${actColor(c.act)}20;color:${actColor(c.act)};">${actEmoji(c.act)}</div>`;
+    });
+    html+=`<div class="cal-day${isToday?' today':''}" onclick="calDayClick('${dateStr}')">
+      <div class="cal-day-num" style="${isToday?'color:var(--gold);':''}">${d}</div>
+      ${events}
+      ${hasAtt?`<div style="font-size:8px;color:#6debb5;margin-top:2px;">✓ att</div>`:''}
+    </div>`;
+  }
+  grid.innerHTML=html;
+}
+function changeMonth(dir){calMonth+=dir;if(calMonth>11){calMonth=0;calYear++;}if(calMonth<0){calMonth=11;calYear--;}renderCalendar();}
+function calDayClick(dateStr){
+  document.getElementById('attDate').value=dateStr;
+  showPage('asistencia');
+  renderAttendance();
+  toast(`📅 Mostrando asistencia: ${dateStr}`);
+}
+
+// ══════════════════════════════════════════
+//  KIDS
+// ══════════════════════════════════════════
+function setFilter(f){
+  kidFilter=f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('f-'+f).classList.add('active');
+  renderKids();
+}
+function renderKids(){
+  const q=(document.getElementById('kidSearch')||{value:''}).value.toLowerCase();
+  let kids=DB.kids.filter(k=>{
+    if(q&&!k.nombre.toLowerCase().includes(q)&&!k.actividades.join(' ').includes(q))return false;
+    if(kidFilter==='all')return true;
+    if(kidFilter==='medico')return k.medico&&(k.medico.alergias||k.medico.medicamentos||k.medico.condiciones);
+    return k.actividades.includes(kidFilter);
+  });
+  document.getElementById('kidCount').textContent=`${kids.length} niño(s) encontrado(s)`;
+  document.getElementById('kidsGrid').innerHTML=kids.map(k=>`
+    <div class="kid-card ${kidCardClass(k)}" onclick="openKidDetail('${k.id}')">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div>
+          <div class="kid-name">${k.nombre}</div>
+          <div class="kid-age">⚡ ${k.edad} años · Grupo ${k.grupo}</div>
+        </div>
+        ${k.medico&&(k.medico.alergias||k.medico.medicamentos||k.medico.condiciones)?'<span class="badge badge-warn">⚠️ Med</span>':''}
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
+        ${k.actividades.map(a=>`<span class="badge badge-${a}">${actEmoji(a)} ${actName(a)}</span>`).join('')}
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
+        <div style="font-size:11px;color:rgba(245,222,179,.5);">${k.contacto?.padreNombre||'Sin contacto'}</div>
+        ${payStatus(k.id)}
+      </div>
+    </div>
+  `).join('') || '<div style="color:var(--tan);text-align:center;padding:40px;">No se encontraron niños</div>';
+}
+function payStatus(kidId){
+  const p=DB.payments.filter(p=>p.kidId===kidId).sort((a,b)=>new Date(b.date)-new Date(a.date))[0];
+  if(!p)return '';
+  const map={paid:'<span class="pay-status pay-paid">✅ Al día</span>',pending:'<span class="pay-status pay-pending">⏳ Pendiente</span>',overdue:'<span class="pay-status pay-overdue">🔴 Vencido</span>'};
+  return map[p.status]||'';
+}
+function kidCardClass(k){
+  if(k.actividades.length>1)return 'multi';
+  return {natacion:'swim',box:'box',defensa:'self',fisica:'fit'}[k.actividades[0]]||'fit';
+}
+
+// KID DETAIL
+function openKidDetail(id){
+  viewingKidId=id;
+  const k=DB.kids.find(k=>k.id===id);
+  if(!k)return;
+  document.getElementById('kdTitle').textContent=`👦 ${k.nombre}`;
+  switchKdTab('info');
+  document.getElementById('kidDetailModal').classList.add('open');
+}
+function switchKdTab(tab){
+  document.querySelectorAll('#kidDetailModal .modal-tab').forEach((t,i)=>{
+    const tabs=['info','medico','contacto','historial'];
+    t.classList.toggle('active',tabs[i]===tab);
+  });
+  const k=DB.kids.find(k=>k.id===viewingKidId);
+  if(!k)return;
+  const el=document.getElementById('kdContent');
+  if(tab==='info'){
+    el.innerHTML=`
+      <div class="form-grid">
+        <div><label style="font-size:10px;color:var(--tan);font-weight:900;">NOMBRE</label><p style="color:var(--sand);font-weight:800;">${k.nombre}</p></div>
+        <div><label style="font-size:10px;color:var(--tan);font-weight:900;">EDAD / GRUPO</label><p style="color:var(--sand);">${k.edad} años · Grupo ${k.grupo}</p></div>
+      </div>
+      <div style="margin-top:10px;"><label style="font-size:10px;color:var(--tan);font-weight:900;">ACTIVIDADES</label>
+        <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">${k.actividades.map(a=>`<span class="badge badge-${a}">${actEmoji(a)} ${actName(a)}</span>`).join('')}</div>
+      </div>
+      ${k.notas?`<div style="margin-top:10px;"><label style="font-size:10px;color:var(--tan);font-weight:900;">NOTAS</label><p style="color:var(--sand);font-size:13px;">${k.notas}</p></div>`:''}
+    `;
+  } else if(tab==='medico'){
+    const m=k.medico||{};
+    el.innerHTML=`
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px;">
+        ${m.sangre?`<span class="blood-badge">${m.sangre}</span>`:''}
+        ${m.seguro?`<span style="font-size:12px;color:var(--tan);">🏥 ${m.seguro}</span>`:''}
+      </div>
+      ${m.alergias?`<div class="alert-box alert-danger">⚠️ <strong>Alergias:</strong> ${m.alergias}</div>`:''}
+      ${m.medicamentos?`<div class="alert-box alert-warn">💊 <strong>Medicamentos:</strong> ${m.medicamentos}</div>`:''}
+      ${m.condiciones?`<div class="alert-box alert-info">🏥 <strong>Condiciones:</strong> ${m.condiciones}</div>`:''}
+      ${m.restricciones?`<div class="alert-box alert-warn">🚫 <strong>Restricciones:</strong> ${m.restricciones}</div>`:''}
+      ${m.medico?`<div style="margin-top:8px;font-size:13px;color:var(--tan);">👨‍⚕️ Médico: ${m.medico}</div>`:''}
+      ${!m.alergias&&!m.medicamentos&&!m.condiciones?'<div class="alert-box alert-ok">✅ Sin alertas médicas</div>':''}
+    `;
+  } else if(tab==='contacto'){
+    const c=k.contacto||{};
+    el.innerHTML=`
+      <div class="section-divider">👨‍👩‍👧 Padre / Madre</div>
+      <div class="form-grid">
+        <div><label style="font-size:10px;color:var(--tan);font-weight:900;">NOMBRE</label><p style="color:var(--sand);">${c.padreNombre||'—'}</p></div>
+        <div><label style="font-size:10px;color:var(--tan);font-weight:900;">TELÉFONO</label><p><a href="tel:${c.padreTel}" style="color:#7EC8E3;">${c.padreTel||'—'}</a></p></div>
+        <div class="full"><label style="font-size:10px;color:var(--tan);font-weight:900;">EMAIL</label><p><a href="mailto:${c.padreEmail}" style="color:#7EC8E3;">${c.padreEmail||'—'}</a></p></div>
+      </div>
+      <div class="section-divider">🚨 Emergencia</div>
+      <div class="form-grid">
+        <div><label style="font-size:10px;color:var(--tan);font-weight:900;">NOMBRE</label><p style="color:var(--sand);">${c.emgNombre||'—'} (${c.emgRelacion||'—'})</p></div>
+        <div><label style="font-size:10px;color:var(--tan);font-weight:900;">TELÉFONO</label><p><a href="tel:${c.emgTel}" style="color:#ff9090;font-weight:900;">${c.emgTel||'—'}</a></p></div>
+        ${c.emgTel2?`<div><label style="font-size:10px;color:var(--tan);font-weight:900;">ALT</label><p><a href="tel:${c.emgTel2}" style="color:#ff9090;">${c.emgTel2}</a></p></div>`:''}
+      </div>
+      ${c.firma?`<div style="margin-top:10px;font-size:11px;color:var(--tan);">✍️ Autorización firmada por: <strong style="color:var(--sand);">${c.firma}</strong> · ${c.firmDate||''}</div>`:''}
+    `;
+  } else if(tab==='historial'){
+    const today=new Date().toISOString().split('T')[0];
+    const attDates=Object.keys(DB.attendance).sort((a,b)=>new Date(b)-new Date(a)).slice(0,14);
+    const kidAtt=attDates.map(d=>({date:d,status:DB.attendance[d]?.[k.id]||'absent'}));
+    const kidPays=DB.payments.filter(p=>p.kidId===k.id).sort((a,b)=>new Date(b.date)-new Date(a.date));
+    el.innerHTML=`
+      <div class="section-divider">📅 Últimas asistencias</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+        ${kidAtt.map(a=>`<div style="text-align:center;">
+          <div style="font-size:16px;">${a.status==='present'?'✅':a.status==='late'?'🕐':'❌'}</div>
+          <div style="font-size:9px;color:var(--tan);">${a.date.slice(5)}</div>
+        </div>`).join('')}
+      </div>
+      <div class="section-divider">💰 Pagos</div>
+      ${kidPays.map(p=>`<div class="pay-row">
+        <div><div style="font-weight:800;color:var(--sand);">${p.concept} — $${p.amount}</div><div style="font-size:11px;color:var(--tan);">${p.date}</div></div>
+        <span class="pay-status pay-${p.status}">${p.status==='paid'?'✅ Pagado':p.status==='pending'?'⏳ Pendiente':'🔴 Vencido'}</span>
+      </div>`).join('')||'<div style="color:var(--tan);font-size:13px;">Sin pagos registrados</div>'}
+    `;
+  }
+}
+function deleteKidFromDetail(){
+  if(!confirm('¿Eliminar este niño?'))return;
+  DB.kids=DB.kids.filter(k=>k.id!==viewingKidId);
+  save(); renderAll(); closeModal('kidDetailModal'); toast('🗑️ Niño eliminado');
+}
+function editKidFromDetail(){
+  closeModal('kidDetailModal'); openKidModal(viewingKidId);
+}
+
+// KID MODAL
+function openKidModal(id=null){
+  editKidId=id;
+  const isEdit=!!id;
+  document.getElementById('kidModalTitle').textContent=isEdit?'✏️ Editar Niño':'👦 Agregar Niño';
+  if(isEdit){
+    const k=DB.kids.find(k=>k.id===id);
+    if(k){
+      document.getElementById('kNombre').value=k.nombre;
+      document.getElementById('kEdad').value=k.edad;
+      document.getElementById('kGenero').value=k.genero||'M';
+      document.getElementById('kGrupo').value=k.grupo||'A';
+      document.getElementById('kNotas').value=k.notas||'';
+      document.querySelectorAll('#kActividades input').forEach(cb=>{
+        cb.checked=k.actividades.includes(cb.value);
+        cb.parentElement.classList.toggle('checked',cb.checked);
+      });
+      const m=k.medico||{};
+      document.getElementById('kSangre').value=m.sangre||'';
+      document.getElementById('kMedico').value=m.medico||'';
+      document.getElementById('kAlergias').value=m.alergias||'';
+      document.getElementById('kMedicamentos').value=m.medicamentos||'';
+      document.getElementById('kCondiciones').value=m.condiciones||'';
+      document.getElementById('kSeguro').value=m.seguro||'';
+      document.getElementById('kRestricciones').value=m.restricciones||'';
+      const c=k.contacto||{};
+      document.getElementById('kPadreNombre').value=c.padreNombre||'';
+      document.getElementById('kPadreTel').value=c.padreTel||'';
+      document.getElementById('kPadreEmail').value=c.padreEmail||'';
+      document.getElementById('kEmgNombre').value=c.emgNombre||'';
+      document.getElementById('kEmgRelacion').value=c.emgRelacion||'';
+      document.getElementById('kEmgTel').value=c.emgTel||'';
+      document.getElementById('kEmgTel2').value=c.emgTel2||'';
+      document.getElementById('kFirma').value=c.firma||'';
+    }
+  } else {
+    ['kNombre','kEdad','kNotas','kSangre','kMedico','kAlergias','kMedicamentos','kCondiciones','kSeguro','kRestricciones','kPadreNombre','kPadreTel','kPadreEmail','kEmgNombre','kEmgRelacion','kEmgTel','kEmgTel2','kFirma'].forEach(id=>{
+      const el=document.getElementById(id);if(el)el.value='';
+    });
+    document.querySelectorAll('#kActividades input').forEach(cb=>{cb.checked=false;cb.parentElement.classList.remove('checked');});
+  }
+  switchKidTab('info');
+  document.getElementById('kidModal').classList.add('open');
+}
+function switchKidTab(tab){
+  const tabs=['info','medico','contacto'];
+  document.querySelectorAll('#kidModal .modal-tab').forEach((t,i)=>t.classList.toggle('active',tabs[i]===tab));
+  document.querySelectorAll('#kidModal .modal-panel').forEach((p,i)=>p.classList.toggle('active',tabs[i]===tab));
+}
+function saveKid(){
+  const nombre=document.getElementById('kNombre').value.trim();
+  const edad=parseInt(document.getElementById('kEdad').value);
+  if(!nombre||!edad){toast('⚠️ Nombre y edad son obligatorios','error');return;}
+  const acts=[...document.querySelectorAll('#kActividades input:checked')].map(cb=>cb.value);
+  if(acts.length===0){toast('⚠️ Selecciona al menos una actividad','error');return;}
+  const kid={
+    id:editKidId||'k'+Date.now(),nombre,edad,
+    genero:document.getElementById('kGenero').value,
+    grupo:document.getElementById('kGrupo').value,
+    actividades:acts,notas:document.getElementById('kNotas').value,
+    medico:{sangre:document.getElementById('kSangre').value,medico:document.getElementById('kMedico').value,
+      alergias:document.getElementById('kAlergias').value,medicamentos:document.getElementById('kMedicamentos').value,
+      condiciones:document.getElementById('kCondiciones').value,seguro:document.getElementById('kSeguro').value,
+      restricciones:document.getElementById('kRestricciones').value},
+    contacto:{padreNombre:document.getElementById('kPadreNombre').value,padreTel:document.getElementById('kPadreTel').value,
+      padreEmail:document.getElementById('kPadreEmail').value,emgNombre:document.getElementById('kEmgNombre').value,
+      emgRelacion:document.getElementById('kEmgRelacion').value,emgTel:document.getElementById('kEmgTel').value,
+      emgTel2:document.getElementById('kEmgTel2').value,firma:document.getElementById('kFirma').value,
+      firmDate:new Date().toLocaleDateString('es-MX')}
+  };
+  if(editKidId){DB.kids=DB.kids.map(k=>k.id===editKidId?kid:k);}
+  else{DB.kids.push(kid); addNotif('Nuevo inscrito',`${nombre} se inscribió al campamento.`,'info');}
+  save(); renderAll(); closeModal('kidModal'); toast(editKidId?'✏️ Niño actualizado':'✅ Niño agregado');
+}
+function toggleCheck(cb){cb.parentElement.classList.toggle('checked',cb.checked);}
+
+// ══════════════════════════════════════════
+//  TEACHERS
+// ══════════════════════════════════════════
+function renderTeachers(){
+  const specNames={natacion:'🏊 Natación',box:'🥊 Box',defensa:'🥋 Defensa Personal',fisica:'🏋️ Acondicionamiento Físico',coordinador:'🎯 Coordinador'};
+  const specColors={natacion:'#7EC8E3',box:'#FF9A9A',defensa:'#A8D874',fisica:'#FFD285',coordinador:'#E8A945'};
+  document.getElementById('teacherList').innerHTML=DB.teachers.map(t=>`
+    <div class="teacher-card">
+      <div class="teacher-avatar" style="background:${actColor(t.spec)}20;">${t.avatar}</div>
+      <div style="flex:1;">
+        <div style="font-weight:900;font-size:15px;color:var(--sand);">${t.nombre}</div>
+        <div style="font-size:12px;color:${specColors[t.spec]||'var(--tan)'};margin:3px 0;">${specNames[t.spec]||t.spec}</div>
+        ${t.tel?`<div style="font-size:12px;color:var(--tan);">📞 <a href="tel:${t.tel}" style="color:var(--tan);">${t.tel}</a></div>`:''}
+        ${t.email?`<div style="font-size:12px;color:var(--tan);">📧 ${t.email}</div>`:''}
+        ${t.notas?`<div style="font-size:11px;color:rgba(193,127,58,.6);margin-top:4px;">${t.notas}</div>`:''}
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        ${currentRole==='director'?`<button class="btn btn-ghost btn-xs" onclick="deleteTeacher('${t.id}')">🗑️</button>`:''}
+      </div>
+    </div>
+  `).join('');
+}
+function openTeacherModal(){
+  ['tNombre','tTel','tEmail','tNotas'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('tSpec').value='natacion';
+  document.getElementById('kidModal');
+  document.getElementById('teacherModal').classList.add('open');
+}
+function selectAvatar(el){
+  document.querySelectorAll('#avatarPicker span').forEach(s=>s.classList.remove('av-sel'));
+  el.classList.add('av-sel'); selectedAvatar=el.textContent;
+}
+function saveTeacher(){
+  const nombre=document.getElementById('tNombre').value.trim();
+  if(!nombre){toast('⚠️ Nombre requerido','error');return;}
+  DB.teachers.push({id:'t'+Date.now(),nombre,spec:document.getElementById('tSpec').value,
+    tel:document.getElementById('tTel').value,email:document.getElementById('tEmail').value,
+    avatar:selectedAvatar,notas:document.getElementById('tNotas').value});
+  save(); renderTeachers(); closeModal('teacherModal'); toast('✅ Profesor agregado');
+}
+function deleteTeacher(id){
+  if(!confirm('¿Eliminar profesor?'))return;
+  DB.teachers=DB.teachers.filter(t=>t.id!==id);
+  save(); renderTeachers(); toast('🗑️ Profesor eliminado');
+}
+
+// ══════════════════════════════════════════
+//  CONTACTS
+// ══════════════════════════════════════════
+function renderContacts(){
+  const q=(document.getElementById('contactSearch')||{value:''}).value.toLowerCase();
+  const kids=DB.kids.filter(k=>!q||k.nombre.toLowerCase().includes(q)||(k.contacto?.padreNombre||'').toLowerCase().includes(q));
+  document.getElementById('contactList').innerHTML=kids.map(k=>{
+    const c=k.contacto||{};
+    return `<div class="contact-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <div><div style="font-weight:900;font-size:16px;color:var(--sand);">${k.nombre}</div>
+        <div style="font-size:12px;color:var(--tan);">${k.edad} años · ${k.actividades.map(a=>actEmoji(a)).join(' ')}</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;">
+        <div><div style="font-size:10px;font-weight:900;color:var(--tan);">PADRE/MADRE</div><div style="color:var(--sand);font-size:13px;">${c.padreNombre||'—'}</div></div>
+        <div><div style="font-size:10px;font-weight:900;color:var(--tan);">TELÉFONO</div><div><a href="tel:${c.padreTel}" style="color:#7EC8E3;font-size:13px;">${c.padreTel||'—'}</a></div></div>
+        <div style="grid-column:1/-1;"><div style="font-size:10px;font-weight:900;color:var(--tan);">EMAIL</div><div><a href="mailto:${c.padreEmail}" style="color:#7EC8E3;font-size:13px;">${c.padreEmail||'—'}</a></div></div>
+      </div>
+      ${c.emgNombre?`<div style="background:rgba(232,93,4,.08);border-radius:10px;padding:10px 14px;border-left:3px solid var(--fire);margin-top:10px;">
+        <div style="font-size:10px;font-weight:900;color:var(--fire);">🚨 EMERGENCIA</div>
+        <div style="color:var(--sand);font-size:13px;font-weight:800;">${c.emgNombre} (${c.emgRelacion||''})</div>
+        <a href="tel:${c.emgTel}" style="color:#ff9090;font-weight:900;font-size:14px;">${c.emgTel||'—'}</a>
+        ${c.emgTel2?`<br><a href="tel:${c.emgTel2}" style="color:#ff9090;font-size:13px;">${c.emgTel2}</a>`:''}
+      </div>`:''}
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+//  ATTENDANCE
+// ══════════════════════════════════════════
+function renderAttendance(){
+  const dateEl=document.getElementById('attDate');
+  const actEl=document.getElementById('attActivity');
+  if(!dateEl)return;
+  const date=dateEl.value;
+  const act=actEl.value;
+  if(!DB.attendance[date])DB.attendance[date]={};
+  const att=DB.attendance[date];
+  let kids=DB.kids.filter(k=>act==='all'||k.actividades.includes(act));
+  let p=0,a=0,l=0;
+  document.getElementById('attList').innerHTML=kids.map(k=>{
+    const s=att[k.id]||'absent';
+    if(s==='present')p++; else if(s==='late')l++; else a++;
+    return `<div class="att-row ${s}" id="att-${k.id}">
+      <div>
+        <div style="font-weight:800;color:var(--sand);">${k.nombre}</div>
+        <div style="font-size:11px;color:var(--tan);">${k.edad} años · ${k.actividades.map(a=>actEmoji(a)).join('')}</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-success btn-xs ${s==='present'?'':'btn-ghost'}" onclick="setAtt('${k.id}','present','${date}')">✅</button>
+        <button class="btn btn-xs" style="background:rgba(200,120,0,.3);color:#ffc080;${s==='late'?'border:2px solid #ffc080;':''}" onclick="setAtt('${k.id}','late','${date}')">🕐</button>
+        <button class="btn btn-danger btn-xs ${s==='absent'?'':'btn-ghost'}" onclick="setAtt('${k.id}','absent','${date}')">❌</button>
+      </div>
+    </div>`;
+  }).join('');
+  const total=kids.length;
+  document.getElementById('attSummary').innerHTML=`
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;">
+      <div style="background:rgba(45,90,27,.3);border-radius:12px;padding:12px;"><div style="font-size:24px;font-weight:900;color:#6debb5;">${p}</div><div style="font-size:11px;color:var(--tan);">Presentes</div></div>
+      <div style="background:rgba(200,120,0,.2);border-radius:12px;padding:12px;"><div style="font-size:24px;font-weight:900;color:#ffc080;">${l}</div><div style="font-size:11px;color:var(--tan);">Tarde</div></div>
+      <div style="background:rgba(150,20,10,.2);border-radius:12px;padding:12px;"><div style="font-size:24px;font-weight:900;color:#ff9090;">${a}</div><div style="font-size:11px;color:var(--tan);">Ausentes</div></div>
+    </div>
+    ${total>0?`<div class="progress-bar" style="margin-top:12px;"><div class="progress-fill" style="width:${Math.round(p/total*100)}%;background:linear-gradient(90deg,#3d8c20,#6debb5);"></div></div>
+    <div style="text-align:right;font-size:11px;color:var(--tan);margin-top:4px;">${Math.round(p/total*100)}% asistencia</div>`:''}
+  `;
+}
+function setAtt(kidId,status,date){
+  if(!DB.attendance[date])DB.attendance[date]={};
+  DB.attendance[date][kidId]=status;
+  save(); renderAttendance();
+}
+function markAllPresent(){
+  const date=document.getElementById('attDate').value;
+  const act=document.getElementById('attActivity').value;
+  if(!DB.attendance[date])DB.attendance[date]={};
+  DB.kids.filter(k=>act==='all'||k.actividades.includes(act)).forEach(k=>DB.attendance[date][k.id]='present');
+  save(); renderAttendance(); toast('✅ Todos marcados como presentes');
+}
+function markAllAbsent(){
+  const date=document.getElementById('attDate').value;
+  const act=document.getElementById('attActivity').value;
+  if(!DB.attendance[date])DB.attendance[date]={};
+  DB.kids.filter(k=>act==='all'||k.actividades.includes(act)).forEach(k=>DB.attendance[date][k.id]='absent');
+  save(); renderAttendance(); toast('❌ Todos marcados como ausentes');
+}
+function exportAttendance(){
+  const date=document.getElementById('attDate').value;
+  const att=DB.attendance[date]||{};
+  const data=DB.kids.map(k=>({Nombre:k.nombre,Edad:k.edad,Actividades:k.actividades.join(', '),Estado:att[k.id]||'absent',Fecha:date}));
+  const ws=XLSX.utils.json_to_sheet(data);
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Asistencia');
+  XLSX.writeFile(wb,`asistencia_${date}.xlsx`);
+  toast('⬇️ Excel descargado');
+}
+
+// ══════════════════════════════════════════
+//  PAYMENTS
+// ══════════════════════════════════════════
+function setPayFilter(f){
+  payFilter=f;
+  document.querySelectorAll('[id^="pf-"]').forEach(b=>b.classList.remove('active'));
+  document.getElementById('pf-'+f).classList.add('active');
+  renderPayments();
+}
+function renderPayments(){
+  const pays=DB.payments.filter(p=>payFilter==='all'||p.status===payFilter);
+  const total=DB.payments.reduce((s,p)=>s+p.amount,0);
+  const paid=DB.payments.filter(p=>p.status==='paid').reduce((s,p)=>s+p.amount,0);
+  const pending=DB.payments.filter(p=>p.status==='pending').reduce((s,p)=>s+p.amount,0);
+  const overdue=DB.payments.filter(p=>p.status==='overdue').reduce((s,p)=>s+p.amount,0);
+  document.getElementById('payStats').innerHTML=`
+    <div class="stat"><div class="stat-num" style="color:#6debb5;font-size:28px;">$${paid.toLocaleString()}</div><div class="stat-lbl">Cobrado</div></div>
+    <div class="stat"><div class="stat-num" style="color:#ffc080;font-size:28px;">$${pending.toLocaleString()}</div><div class="stat-lbl">Pendiente</div></div>
+    <div class="stat"><div class="stat-num" style="color:#ff9090;font-size:28px;">$${overdue.toLocaleString()}</div><div class="stat-lbl">Vencido</div></div>
+    <div class="stat"><div class="stat-num" style="color:var(--gold);font-size:28px;">$${total.toLocaleString()}</div><div class="stat-lbl">Total</div></div>
+  `;
+  const concepts={mensualidad:'Mensualidad',inscripcion:'Inscripción',material:'Material',excursion:'Excursión',otro:'Otro'};
+  document.getElementById('payList').innerHTML=pays.map(p=>{
+    const kid=DB.kids.find(k=>k.id===p.kidId);
+    return `<div class="pay-row">
+      <div>
+        <div style="font-weight:900;color:var(--sand);">${kid?.nombre||'Desconocido'}</div>
+        <div style="font-size:11px;color:var(--tan);">${concepts[p.concept]||p.concept} · ${p.date} ${p.notes?'· '+p.notes:''}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="font-weight:900;color:var(--sand);">$${p.amount.toLocaleString()}</span>
+        <span class="pay-status pay-${p.status}">${p.status==='paid'?'✅ Pagado':p.status==='pending'?'⏳ Pendiente':'🔴 Vencido'}</span>
+        ${currentRole!=='monitor'?`<button class="btn btn-ghost btn-xs" onclick="deletePayment('${p.id}')">🗑️</button>`:''}
+      </div>
+    </div>`;
+  }).join('')||'<div style="color:var(--tan);text-align:center;padding:30px;">Sin pagos en esta categoría</div>';
+}
+function openPaymentModal(){
+  const sel=document.getElementById('payKid');
+  sel.innerHTML='<option value="">Selecciona...</option>'+DB.kids.map(k=>`<option value="${k.id}">${k.nombre}</option>`).join('');
+  document.getElementById('payAmount').value='';
+  document.getElementById('payNotes').value='';
+  document.getElementById('paymentModal').classList.add('open');
+}
+function savePayment(){
+  const kidId=document.getElementById('payKid').value;
+  const amount=parseFloat(document.getElementById('payAmount').value);
+  if(!kidId||!amount){toast('⚠️ Selecciona niño y monto','error');return;}
+  DB.payments.push({id:'p'+Date.now(),kidId,amount,concept:document.getElementById('payConcept').value,
+    date:document.getElementById('payDate').value,status:document.getElementById('payStatus').value,
+    notes:document.getElementById('payNotes').value});
+  save(); renderPayments(); closeModal('paymentModal'); toast('💰 Pago registrado');
+}
+function deletePayment(id){
+  if(!confirm('¿Eliminar pago?'))return;
+  DB.payments=DB.payments.filter(p=>p.id!==id);
+  save(); renderPayments(); toast('🗑️ Pago eliminado');
+}
+
+// ══════════════════════════════════════════
+//  GALLERY
+// ══════════════════════════════════════════
+function setGalFilter(f){
+  galFilter=f;
+  document.querySelectorAll('[id^="gf-"]').forEach(b=>b.classList.remove('active'));
+  document.getElementById('gf-'+f).classList.add('active');
+  renderGallery();
+}
+function renderGallery(){
+  const items=DB.gallery.filter(g=>galFilter==='all'||g.cat===galFilter);
+  document.getElementById('galleryGrid').innerHTML=items.map(g=>`
+    <div class="gallery-item" onclick="toast('📸 ${g.title}')">
+      <div style="font-size:50px;">${g.emoji}</div>
+      <div class="gallery-label">${g.title}</div>
+    </div>
+  `).join('')||'<div style="color:var(--tan);grid-column:1/-1;text-align:center;padding:40px;">Sin fotos en esta categoría</div>';
+}
+function openPhotoModal(){document.getElementById('photoModal').classList.add('open');}
+function selectPhoto(el){
+  document.querySelectorAll('#photoPicker span').forEach(s=>s.classList.remove('ph-sel'));
+  el.classList.add('ph-sel'); selectedPhoto=el.textContent;
+}
+function savePhoto(){
+  DB.gallery.push({id:'g'+Date.now(),emoji:selectedPhoto,title:document.getElementById('photoTitle').value||'Sin título',
+    cat:document.getElementById('photoCategory').value,date:document.getElementById('photoDate').value});
+  save(); renderGallery(); closeModal('photoModal'); toast('📸 Foto agregada');
+}
+
+// ══════════════════════════════════════════
+//  CHAT
+// ══════════════════════════════════════════
+function renderChat(){
+  const c=document.getElementById('chatContainer');
+  if(!c)return;
+  c.innerHTML=DB.chat.map(m=>`
+    <div>
+      ${m.role!=='director'||currentRole==='director'?`<div class="chat-name">${m.user} <span class="role-badge role-${m.role}">${m.role}</span></div>`:''}
+      <div class="chat-bubble ${m.role===currentRole?'chat-me':'chat-them'}">${m.msg}
+        <div class="chat-time">${m.time}</div>
+      </div>
+    </div>
+  `).join('');
+  c.scrollTop=c.scrollHeight;
+}
+function sendChat(){
+  const inp=document.getElementById('chatInput');
+  const msg=inp.value.trim();
+  if(!msg)return;
+  const roleNames={director:'Director',monitor:'Monitor',admin:'Administrativo'};
+  const now=new Date();
+  DB.chat.push({id:'ch'+Date.now(),user:roleNames[currentRole],role:currentRole,msg,
+    time:now.toTimeString().slice(0,5),date:now.toISOString().split('T')[0]});
+  inp.value=''; save(); renderChat();
+}
+
+// ══════════════════════════════════════════
+//  NOTIFICATIONS
+// ══════════════════════════════════════════
+function addNotif(title,msg,type='info'){
+  DB.notifications.unshift({id:'n'+Date.now(),title,msg,type,unread:true,time:new Date().toISOString()});
+  save(); updateNotifBadge();
+}
+function updateNotifBadge(){
+  const unread=DB.notifications.filter(n=>n.unread).length;
+  const badge=document.getElementById('notifBadge');
+  if(badge){badge.style.display=unread>0?'flex':'none';badge.textContent=unread;}
+}
+function renderNotifs(){
+  const el=document.getElementById('notifList');
+  if(!el)return;
+  el.innerHTML=DB.notifications.map(n=>`
+    <div class="notif-item ${n.unread?'unread':''} ${n.type==='alert'?'alert':''}" onclick="readNotif('${n.id}')">
+      <div class="notif-dot ${n.unread?'':'read'}"></div>
+      <div style="flex:1;">
+        <div style="font-weight:900;color:var(--sand);">${n.title}</div>
+        <div style="font-size:13px;color:var(--tan);">${n.msg}</div>
+        <div style="font-size:10px;color:rgba(193,127,58,.5);margin-top:4px;">${new Date(n.time).toLocaleString('es-MX')}</div>
+      </div>
+    </div>
+  `).join('')||'<div style="color:var(--tan);text-align:center;padding:40px;">Sin notificaciones</div>';
+}
+function readNotif(id){
+  DB.notifications=DB.notifications.map(n=>n.id===id?{...n,unread:false}:n);
+  save(); updateNotifBadge(); renderNotifs();
+}
+function markAllNotifsRead(){
+  DB.notifications=DB.notifications.map(n=>({...n,unread:false}));
+  save(); updateNotifBadge(); renderNotifs(); toast('✓ Todas leídas');
+}
+
+// ══════════════════════════════════════════
+//  REPORTS + CHARTS
+// ══════════════════════════════════════════
+function renderReports(){
+  const total=DB.kids.length;
+  const today=new Date().toISOString().split('T')[0];
+  const att=DB.attendance[today]||{};
+  const present=Object.values(att).filter(v=>v==='present').length;
+  const paid=DB.payments.filter(p=>p.status==='paid').length;
+  const overdue=DB.payments.filter(p=>p.status==='overdue').length;
+  document.getElementById('reportStats').innerHTML=`
+    <div class="stat"><div class="stat-num" style="color:#7EC8E3;">${total}</div><div class="stat-lbl">Niños total</div></div>
+    <div class="stat"><div class="stat-num" style="color:#6debb5;">${present}</div><div class="stat-lbl">Presentes hoy</div></div>
+    <div class="stat"><div class="stat-num" style="color:#FFD285;">${DB.teachers.length}</div><div class="stat-lbl">Profesores</div></div>
+    <div class="stat"><div class="stat-num" style="color:#ff9090;">${overdue}</div><div class="stat-lbl">Pagos vencidos</div></div>
+  `;
+  // Top asistencia
+  const kidAttCount=DB.kids.map(k=>{
+    const count=Object.values(DB.attendance).filter(day=>day[k.id]==='present').length;
+    return {nombre:k.nombre,count};
+  }).sort((a,b)=>b.count-a.count).slice(0,5);
+  document.getElementById('topAttendance').innerHTML=kidAttCount.map((k,i)=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(193,127,58,.2);">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="font-family:'Fredoka One',cursive;font-size:20px;color:${i===0?'#FFD285':i===1?'#C0C0C0':i===2?'#CD7F32':'var(--tan)'};">${i+1}</div>
+        <div style="font-weight:800;color:var(--sand);">${k.nombre}</div>
+      </div>
+      <div><span style="font-weight:900;color:var(--gold);">${k.count}</span> <span style="font-size:11px;color:var(--tan);">días</span></div>
+    </div>
+  `).join('');
+}
+function renderCharts(){
+  // Actividades
+  const acts=['natacion','box','defensa','fisica'];
+  const actCounts=acts.map(a=>DB.kids.filter(k=>k.actividades.includes(a)).length);
+  if(charts.act){charts.act.destroy();}
+  const actCtx=document.getElementById('actChart');
+  if(actCtx) charts.act=new Chart(actCtx,{type:'doughnut',data:{labels:['Natación','Box','Defensa','Física'],datasets:[{data:actCounts,backgroundColor:['rgba(91,164,207,.7)','rgba(232,93,93,.7)','rgba(111,174,60,.7)','rgba(232,169,69,.7)'],borderColor:['#5BA4CF','#E85D5D','#6FAE3C','#E8A945'],borderWidth:2}]},options:{responsive:true,plugins:{legend:{labels:{color:'#C17F3A',font:{family:'Nunito',weight:'800'}}}}}});
+
+  // Asistencia semanal
+  const weekDays=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  const attData=weekDays.map((_,i)=>{
+    const d=new Date(); d.setDate(d.getDate()-(6-i));
+    const key=d.toISOString().split('T')[0];
+    const a=DB.attendance[key]||{};
+    return Object.values(a).filter(v=>v==='present').length;
+  });
+  if(charts.att){charts.att.destroy();}
+  const attCtx=document.getElementById('attChart');
+  if(attCtx) charts.att=new Chart(attCtx,{type:'line',data:{labels:weekDays,datasets:[{label:'Presentes',data:attData,borderColor:'#6FAE3C',backgroundColor:'rgba(111,174,60,.2)',tension:.4,fill:true,pointBackgroundColor:'#6FAE3C',pointRadius:5}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(255,255,255,.05)'},ticks:{color:'#C17F3A'}},y:{grid:{color:'rgba(255,255,255,.05)'},ticks:{color:'#C17F3A'},suggestedMax:DB.kids.length}}}});
+
+  // Pagos
+  const payData=[DB.payments.filter(p=>p.status==='paid').length,DB.payments.filter(p=>p.status==='pending').length,DB.payments.filter(p=>p.status==='overdue').length];
+  if(charts.pay){charts.pay.destroy();}
+  const payCtx=document.getElementById('payChart');
+  if(payCtx) charts.pay=new Chart(payCtx,{type:'pie',data:{labels:['Pagado','Pendiente','Vencido'],datasets:[{data:payData,backgroundColor:['rgba(39,174,96,.7)','rgba(230,126,34,.7)','rgba(192,57,43,.7)'],borderWidth:2}]},options:{responsive:true,plugins:{legend:{labels:{color:'#C17F3A',font:{family:'Nunito',weight:'800'}}}}}});
+
+  // Edades
+  const ageBuckets={'6-8':0,'9-10':0,'11-12':0,'13+':0};
+  DB.kids.forEach(k=>{
+    if(k.edad<=8)ageBuckets['6-8']++;
+    else if(k.edad<=10)ageBuckets['9-10']++;
+    else if(k.edad<=12)ageBuckets['11-12']++;
+    else ageBuckets['13+']++;
+  });
+  if(charts.age){charts.age.destroy();}
+  const ageCtx=document.getElementById('ageChart');
+  if(ageCtx) charts.age=new Chart(ageCtx,{type:'bar',data:{labels:Object.keys(ageBuckets),datasets:[{label:'Niños',data:Object.values(ageBuckets),backgroundColor:'rgba(232,169,69,.6)',borderColor:'#E8A945',borderWidth:2,borderRadius:8}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(255,255,255,.05)'},ticks:{color:'#C17F3A'}},y:{grid:{color:'rgba(255,255,255,.05)'},ticks:{color:'#C17F3A'}}}}});
+}
+
+// ══════════════════════════════════════════
+//  EXPORT
+// ══════════════════════════════════════════
+function exportExcel(){
+  const wb=XLSX.utils.book_new();
+  // Niños
+  const kidsData=DB.kids.map(k=>({Nombre:k.nombre,Edad:k.edad,Grupo:k.grupo,Actividades:k.actividades.join(', '),Sangre:k.medico?.sangre||'',Alergias:k.medico?.alergias||'',Padre:k.contacto?.padreNombre||'',Tel:k.contacto?.padreTel||'',Emergencia:k.contacto?.emgTel||''}));
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(kidsData),'Niños');
+  // Pagos
+  const paysData=DB.payments.map(p=>{const k=DB.kids.find(k=>k.id===p.kidId);return{Niño:k?.nombre||'?',Concepto:p.concept,Monto:p.amount,Estado:p.status,Fecha:p.date};});
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(paysData),'Pagos');
+  XLSX.writeFile(wb,'CampApp_Reporte.xlsx');
+  toast('⬇️ Excel exportado');
+}
+function exportBackup(){
+  const blob=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='campapp_backup_'+new Date().toISOString().split('T')[0]+'.json';a.click();
+  toast('💾 Backup exportado');
+}
+function importBackup(e){
+  const file=e.target.files[0]; if(!file)return;
+  const reader=new FileReader();
+  reader.onload=evt=>{
+    try{DB=JSON.parse(evt.target.result);save();renderAll();toast('✅ Datos restaurados');}
+    catch{toast('❌ Archivo inválido','error');}
+  };
+  reader.readAsText(file);
+}
+
+// ══════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════
+function actEmoji(a){return{natacion:'🏊',box:'🥊',defensa:'🥋',fisica:'🏋️',coordinador:'🎯'}[a]||'🏕️';}
+function actName(a){return{natacion:'Natación',box:'Box',defensa:'Defensa',fisica:'Física',coordinador:'Coordinador'}[a]||a;}
+function actColor(a){return{natacion:'#5BA4CF',box:'#E85D5D',defensa:'#6FAE3C',fisica:'#E8A945',coordinador:'#E8A945'}[a]||'#C17F3A';}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+let toastTimer;
+function toast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className=`show${type?' '+type:''}`;
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.className='',3000);
+}
+
+// Register Service Worker
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('/sw.js').catch(()=>{});
+  });
+}
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay=>{
+  overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.classList.remove('open');});
+});
+
+// Splash → Login flow
+window.addEventListener('DOMContentLoaded',()=>{
+  setTimeout(()=>{
+    const splash=document.getElementById('splash');
+    splash.style.opacity='0';
+    splash.style.transform='scale(1.08)';
+    setTimeout(()=>{
+      splash.style.display='none';
+      document.getElementById('loginScreen').style.display='flex';
+    },600);
+  },2200);
+});
+
+// Avatar sel style
+document.querySelectorAll('.av-sel').forEach(el=>{el.style.background='rgba(232,169,69,.2)';el.style.border='2px solid var(--gold)';el.style.borderRadius='8px';});
+</script>
+</body>
+</html>
